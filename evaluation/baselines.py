@@ -177,6 +177,8 @@ def run_planb(s: Scenario, llm: Optional[LLMClient], use_gold_event: bool = Fals
 LLM_COST_PROMPT = """You compute the extra cost of a change to a trip. The itinerary has already been repaired and
 the affected bookings are listed. Use the booking data below.
 """ + STRUCTURED_RULES[STRUCTURED_RULES.index("COST RULES:"):STRUCTURED_RULES.index("STEP-BY-STEP:")] + """
+For a flight, target_end is the new take-off time (target_start is when the traveller reaches the airport); match
+flight quotes to target_end.
 Definition of additional_cost_cny: the net ADDITIONAL out-of-pocket money (CNY) caused by changes to the EXISTING
 bookings, relative to the original plan: change fees + fare/price differences + extra nights + new bookings that
 replace existing ones, MINUS confirmed refunds. Use null if it cannot be determined from the given data.
@@ -192,6 +194,7 @@ def run_planb_llmcost(s: Scenario, llm: LLMClient) -> MethodOutput:
     p = res.proposals[0]
     impacts = [{"booking_id": i.booking_id, "required_action": i.required_action, "reason": i.reason,
                 "target_start": i.target_start.isoformat() if i.target_start else None,
+                "target_end": i.target_end.isoformat() if i.target_end else None,
                 "provider_initiated": i.provider_initiated}
                for i in p.booking_impacts if i.status == "change_required"]
     bookings = [b.model_dump(mode="json", exclude_none=True) for b in s.bookings]
