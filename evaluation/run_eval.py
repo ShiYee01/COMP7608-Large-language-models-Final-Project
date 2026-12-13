@@ -18,13 +18,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import pandas as pd  # noqa: E402
-from baselines import run_llm_baseline, run_planb  # noqa: E402
+from baselines import run_llm_baseline, run_planb, run_planb_llmcost  # noqa: E402
 from common import ROOT, load_scenarios  # noqa: E402
 from metrics import score_case  # noqa: E402
 
 from planb.llm import LLMClient  # noqa: E402
 
 ALL_METHODS = ["direct", "structured", "planb", "planb_gold"]
+ABLATIONS = ["planb_gold_novalid", "planb_gold_norepair", "planb_gold_llmcost"]
 
 
 def summarize(df: pd.DataFrame) -> pd.DataFrame:
@@ -44,6 +45,7 @@ def summarize(df: pd.DataFrame) -> pd.DataFrame:
             "feasibility_rate(ok cases)": ok.feasible.fillna(False).astype(float).mean() if len(ok) else None,
             "avg_hard_violations": ok.hard_violations.dropna().mean() if "hard_violations" in ok else None,
             "plan_preservation": ok.preservation.mean() if len(ok) else None,
+            "avg_dropped_activities": ok.dropped_activities.dropna().mean() if "dropped_activities" in ok else None,
             "booking_f1": ok.booking_f1.mean() if len(ok) else None,
             "cost_exact_match(known)": known.cost_correct.mean() if len(known) else None,
             "unknown_cost_handled": (~unk.cost_hallucinated.astype(bool)).mean() if len(unk) else None,
@@ -112,6 +114,12 @@ def main() -> None:
                 out = run_planb(s, llm)
             elif m == "planb_gold":
                 out = run_planb(s, None, use_gold_event=True)
+            elif m == "planb_gold_novalid":
+                out = run_planb(s, None, use_gold_event=True, use_validator=False, method=m)
+            elif m == "planb_gold_norepair":
+                out = run_planb(s, None, use_gold_event=True, remove_only=True, method=m)
+            elif m == "planb_gold_llmcost":
+                out = run_planb_llmcost(s, llm)
             else:
                 raise SystemExit(f"unknown method {m}")
             row = score_case(s, out)

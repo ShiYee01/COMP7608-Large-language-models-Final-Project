@@ -1,0 +1,4 @@
+method,cases,task_success,json_valid,status_accuracy,feasibility_rate(ok cases),avg_hard_violations,plan_preservation,avg_dropped_activities,booking_f1,cost_exact_match(known),unknown_cost_handled,infeasible_detected,unsafe_plan_refused,avg_latency_s,avg_tokens,avg_llm_calls
+planb_gold,10,1.0,1.0,1.0,1.0,0.0,1.0,0.25,1.0,1.0,1.0,1.0,1.0,0.005200000000000001,0.0,0.0
+planb_gold_novalid,10,0.4,1.0,1.0,0.25,1.125,1.0,0.0,0.875,0.8571428571428571,1.0,1.0,1.0,0.0046,0.0,0.0
+planb_gold_norepair,10,1.0,1.0,1.0,1.0,0.0,1.0,1.125,1.0,1.0,1.0,1.0,1.0,0.0024000000000000002,0.0,0.0

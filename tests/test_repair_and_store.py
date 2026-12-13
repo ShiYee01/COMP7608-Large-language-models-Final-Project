@@ -88,3 +88,25 @@ def test_initial_itinerary_generation_is_valid(world):
                            arrival_at=jst("2026-12-10T11:30"), departure_at=jst("2026-12-12T18:00"))
     assert len([a for a in t.activities if a.category == "visit"]) >= 5
     assert not validate(t, world).hard_violations
+
+
+def test_ablation_without_validator_can_keep_a_violating_plan(trip, world, bookings):
+    # A1: no ranking or filtering by hard violations -> the "change nothing" candidate wins and leaves
+    # the outdoor visit inside the rain window; the full engine never returns such a plan
+    ev = DisruptionEvent(event_type="weather_change", affected_start=jst("2026-12-10T13:00"),
+                         affected_end=jst("2026-12-10T18:00"))
+    full = replan(trip, ev, world, bookings)
+    ablated = replan(trip, ev, world, bookings, use_validator=False)
+    assert not full.proposals[0].validation.hard_violations
+    assert ablated.status == "ok" and ablated.proposals[0].validation.hard_violations
+
+
+def test_ablation_without_local_repair_deletes_the_affected_activity(trip, world, bookings):
+    # A2: remove_only -> the outdoor visit in the rain is deleted instead of moved or replaced
+    ev = DisruptionEvent(event_type="weather_change", affected_start=jst("2026-12-10T13:00"),
+                         affected_end=jst("2026-12-10T18:00"))
+    full = replan(trip, ev, world, bookings)
+    ablated = replan(trip, ev, world, bookings, remove_only=True)
+    assert full.proposals[0].proposed_trip.activity("a2") is not None
+    assert ablated.proposals[0].proposed_trip.activity("a2") is None
+    assert not ablated.proposals[0].validation.hard_violations

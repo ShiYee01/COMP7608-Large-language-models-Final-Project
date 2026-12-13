@@ -7,6 +7,11 @@ SAME output schema and cost definition. They use the same model and temperature.
 - structured:  Baseline B — same facts + explicit constraint rules, cost rules, step-by-step checklist.
 - planb:       LLM parses the request -> deterministic repair/validation/booking/cost engine.
 - planb_gold:  PlanB fed the gold structured event (no LLM) — isolates request-parsing errors.
+Ablations (all on the gold event, so only the removed component differs from planb_gold):
+- planb_gold_novalid:  A1, no validator — candidates are not ranked or filtered by hard violations.
+- planb_gold_norepair: A2, no local repair — every affected activity is removed.
+- planb_gold_llmcost:  A3, PlanB plans and finds the affected bookings, but the LLM computes the cost
+                       from the same booking rules (with the baseline-B cost rules in the prompt).
 """
 from __future__ import annotations
 
@@ -136,8 +141,9 @@ def run_llm_baseline(s: Scenario, llm: LLMClient, structured: bool) -> MethodOut
     return out
 
 
-def run_planb(s: Scenario, llm: Optional[LLMClient], use_gold_event: bool = False) -> MethodOutput:
-    out = MethodOutput(method="planb_gold" if use_gold_event else "planb")
+def run_planb(s: Scenario, llm: Optional[LLMClient], use_gold_event: bool = False, use_validator: bool = True,
+              remove_only: bool = False, method: Optional[str] = None) -> MethodOutput:
+    out = MethodOutput(method=method or ("planb_gold" if use_gold_event else "planb"))
     usage = LLMUsage()
     t0 = time.perf_counter()
     if use_gold_event:
@@ -153,7 +159,7 @@ def run_planb(s: Scenario, llm: Optional[LLMClient], use_gold_event: bool = Fals
         out.status = "needs_information"
         out.trip = s.trip
     else:
-        res = replan(s.trip, event, s.world, s.bookings)
+        res = replan(s.trip, event, s.world, s.bookings, use_validator=use_validator, remove_only=remove_only)
         out.status = res.status
         if res.status == "ok":
             p = res.proposals[0]
@@ -166,4 +172,47 @@ def run_planb(s: Scenario, llm: Optional[LLMClient], use_gold_event: bool = Fals
     # When LLM responses come from the cache, count the original API latency instead of ~0.
     out.latency_s = max(elapsed, usage.latency_s)
     out.llm_calls, out.prompt_tokens, out.completion_tokens = usage.calls, usage.prompt_tokens, usage.completion_tokens
+    return out
+
+LLM_COST_PROMPT = """You compute the extra cost of a change to a trip. The itinerary has already been repaired and
+the affected bookings are listed. Use the booking data below.
+""" + STRUCTURED_RULES[STRUCTURED_RULES.index("COST RULES:"):STRUCTURED_RULES.index("STEP-BY-STEP:")] + """
+Definition of additional_cost_cny: the net ADDITIONAL out-of-pocket money (CNY) caused by changes to the EXISTING
+bookings, relative to the original plan: change fees + fare/price differences + extra nights + new bookings that
+replace existing ones, MINUS confirmed refunds. Use null if it cannot be determined from the given data.
+Return ONE JSON object and nothing else: {"additional_cost_cny": <number or null>, "explanation": "<short>"}"""
+
+
+def run_planb_llmcost(s: Scenario, llm: LLMClient) -> MethodOutput:
+    """A3 ablation: PlanB on the gold event, but the LLM (not the cost engine) computes the cost."""
+    out = run_planb(s, None, use_gold_event=True, method="planb_gold_llmcost")
+    if out.status != "ok":
+        return out
+    res = replan(s.trip, s.gold_event, s.world, s.bookings)
+    p = res.proposals[0]
+    impacts = [{"booking_id": i.booking_id, "required_action": i.required_action, "reason": i.reason,
+                "target_start": i.target_start.isoformat() if i.target_start else None,
+                "provider_initiated": i.provider_initiated}
+               for i in p.booking_impacts if i.status == "change_required"]
+    bookings = [b.model_dump(mode="json", exclude_none=True) for b in s.bookings]
+    user = (f"EVENT:\n{json.dumps(s.gold_event.model_dump(mode='json', exclude_none=True), ensure_ascii=False)}\n\n"
+            f"AFFECTED BOOKINGS (decided by the planner):\n{json.dumps(impacts, ensure_ascii=False)}\n\n"
+            f"BOOKINGS (money in fen):\n{json.dumps(bookings, ensure_ascii=False)}\n\n"
+            "What is additional_cost_cny?")
+    t0 = time.perf_counter()
+    try:
+        r = llm.chat([{"role": "system", "content": LLM_COST_PROMPT}, {"role": "user", "content": user}],
+                     max_tokens=1500, mock=lambda _m: json.dumps({"additional_cost_cny": None, "explanation": "mock"}))
+    except Exception as e:
+        out.json_ok, out.error = False, str(e)[:300]
+        return out
+    out.latency_s = r.latency_s if r.cached else time.perf_counter() - t0
+    out.llm_calls, out.prompt_tokens, out.completion_tokens = 1, r.prompt_tokens, r.completion_tokens
+    out.raw_text = r.text
+    data = extract_json(r.text)
+    cost = data.get("additional_cost_cny") if isinstance(data, dict) else None
+    try:
+        out.cost_minor = None if cost is None else int(round(float(cost) * 100))
+    except (TypeError, ValueError):
+        out.cost_minor = None
     return out

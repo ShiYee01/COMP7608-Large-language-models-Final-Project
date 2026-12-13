@@ -5,6 +5,8 @@ Methods (same model, temperature 0, same facts for the LLM baselines):
   structured  same, plus explicit rules (closing days, travel time, locked bookings, pace, avoid, no invented
               places, ask when dates are missing / when something does not fit, report unknowns) and a checklist
   planb       LLM only extracts the request; PlanB's planner / edit engine builds and validates everything
+  planb_xcheck  planb plus the reading cross-check against the rule extractor (added after the pilot runs;
+              judged on the held-out split)
   planb_gold  PlanB's planner / edit engine on the hand-written gold request (isolates extraction errors);
               for edits the gold request is the scenario's `gold_edit` (added after the model runs)
 
@@ -42,6 +44,7 @@ from planb.trip_request import TAG_LABELS, MustVisit, StatedBooking, HotelStay, 
 from planb.validator import validate  # noqa: E402
 
 SCEN = ROOT / "evaluation" / "trip_scenarios"
+SCEN_HELDOUT = ROOT / "evaluation" / "trip_scenarios_heldout"  # written after the pilot runs, reviewed first
 TODAY = date(2026, 11, 19)
 WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 PACE_CAP = {"relaxed": 3, "normal": 4, "packed": 5}
@@ -200,10 +203,11 @@ def run_setup(s: dict, method: str, llm: Optional[LLMClient]) -> dict:
     world = load_world(extended=True)
     out = {"scenario": s["id"], "type": "setup", "method": method, "llm_calls": 0, "tokens": 0, "latency_s": 0.0}
     t0 = time.perf_counter()
-    if method in ("planb", "planb_gold"):
+    if method in ("planb", "planb_xcheck", "planb_gold"):
         usage = LLMUsage()
-        if method == "planb":
-            req, how = extract_trip_request(s["request"], world, llm, today=TODAY, usage=usage)
+        if method in ("planb", "planb_xcheck"):
+            req, how = extract_trip_request(s["request"], world, llm, today=TODAY, usage=usage,
+                                            cross_check=method == "planb_xcheck")
         else:
             req, how = gold_request(s), "gold"
         out["parse_method"] = how
@@ -271,8 +275,9 @@ def run_edit(e: dict, method: str, llm: Optional[LLMClient]) -> dict:
     out = {"scenario": e["id"], "type": "edit", "method": method, "llm_calls": 0, "tokens": 0, "latency_s": 0.0,
            "world": world, "base": base}
     t0 = time.perf_counter()
-    if method == "planb":
-        agent = PlanBAgent(TripStore(base.model_copy(deep=True), bookings, world), llm)
+    if method in ("planb", "planb_xcheck"):
+        agent = PlanBAgent(TripStore(base.model_copy(deep=True), bookings, world), llm,
+                           cross_check=method == "planb_xcheck")
         turn = agent.handle(e["request"], explain=False)
         status = {"WAITING_FOR_APPROVAL": "ok", "PREFERENCES_UPDATED": "ok"}.get(turn.state, "refuse")
         props = agent.store.pending()
@@ -465,8 +470,9 @@ def score_edit(e: dict, out: dict) -> dict:
     row["invented_places"] = len(out.get("invented") or [])
     status = out.get("status")
     if x["status"] == "refused":
+        protected = x.get("protected", ["e4"])
         row["status_correct"] = status in ("refuse", "ask") and not any(
-            "e4" not in {a.activity_id for a in o} for o in options if status == "ok")
+            not set(protected) <= {a.activity_id for a in o} for o in options if status == "ok")
         row["success"] = row["status_correct"]
         return row
     if x["status"] == "ask_with_options":
@@ -511,11 +517,18 @@ def main() -> None:
     ap.add_argument("--scenarios", default="")
     ap.add_argument("--mock", action="store_true")
     ap.add_argument("--run-name", default=None)
+    ap.add_argument("--split", default="pilot", choices=["pilot", "heldout"])
     args = ap.parse_args()
+    global SCEN
+    if args.split == "heldout":
+        SCEN = SCEN_HELDOUT
     llm = LLMClient(provider="mock") if args.mock else LLMClient()
     methods = [m for m in args.methods.split(",") if m]
     only = {x for x in args.scenarios.split(",") if x}
-    files = sorted(SCEN.glob("t*.json")) + sorted(SCEN.glob("e0*.json"))
+    if args.split == "heldout":
+        files = sorted(SCEN.glob("ht*.json")) + sorted(SCEN.glob("he*.json"))
+    else:
+        files = sorted(SCEN.glob("t*.json")) + sorted(SCEN.glob("e0*.json"))
     scen = [json.loads(f.read_text()) for f in files]
     scen = [s for s in scen if not only or s["id"] in only]
     run = args.run_name or ("mock-trip" if llm.is_mock else datetime.now().strftime("trip-%Y%m%d-%H%M%S"))

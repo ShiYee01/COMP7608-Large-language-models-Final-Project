@@ -99,7 +99,7 @@ def _edit_context(trip: Trip, world: World) -> str:
 
 
 def extract_edit(text: str, kind: str, trip: Trip, world: World, llm: LLMClient,
-                 usage: LLMUsage | None = None) -> tuple[EditRequest, str]:
+                 usage: LLMUsage | None = None, cross_check: bool = False) -> tuple[EditRequest, str]:
     if not llm.is_mock:
         messages = [{"role": "system", "content": EDIT_PROMPT},
                     {"role": "user", "content": f"Context:\n{_edit_context(trip, world)}\n\nTraveller message:\n{text}"}]
@@ -116,6 +116,14 @@ def extract_edit(text: str, kind: str, trip: Trip, world: World, llm: LLMClient,
                 # never lose explicit preference words: merge in what the keyword matcher finds
                 rule = _rule_edit(text, kind, trip, world)
                 req.add_interests = list(dict.fromkeys(req.add_interests + rule.add_interests))
+                # cross-check: a meal is eaten at a food place; a non-food catalogue place named in a meal
+                # request (e.g. 浅草寺 for "浅草那家天妇罗店") is the AREA, not the restaurant
+                if cross_check and req.kind == "set_meal" and req.place_ids:
+                    p = world.place(req.place_ids[0])
+                    if p is not None and p.category != "food":
+                        req.area_hint = req.area_hint or (p.name_zh or p.name)
+                        req.place_ids = []
+                        req.restaurant_name = req.restaurant_name or rule.restaurant_name
                 if req.kind == "set_meal" and not req.place_ids:
                     if resolve_area(req.area_hint, world) is None and rule.area_hint:
                         req.area_hint = rule.area_hint

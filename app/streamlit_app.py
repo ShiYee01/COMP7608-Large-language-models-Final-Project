@@ -55,7 +55,7 @@ def init_state(reset: bool = False) -> None:
         world = load_world(extended=True)  # base catalogue + extra places/tags (evaluation keeps the base one)
         st.session_state.store = TripStore(load_trip(), load_bookings(), world)
         st.session_state.llm = LLMClient()
-        st.session_state.agent = PlanBAgent(st.session_state.store, st.session_state.llm)
+        st.session_state.agent = PlanBAgent(st.session_state.store, st.session_state.llm, cross_check=True)
         st.session_state.turns = []
         st.session_state.flash = None
         st.session_state.trip_request = None
@@ -354,7 +354,7 @@ with tab_new:
     text = st.text_area("你的旅行需求", EXAMPLE_REQUEST, height=110)
     if st.button("🧭 理解我的需求", type="primary"):
         with st.spinner("PlanB 正在理解你的需求…"):
-            req, how = extract_trip_request(text, world, st.session_state.llm)
+            req, how = extract_trip_request(text, world, st.session_state.llm, cross_check=True)
         st.session_state.trip_request = (req, how)
         st.rerun()
 
@@ -378,7 +378,7 @@ with tab_new:
         if c2.button("✅ 确认并生成行程", type="primary", disabled=bool(missing)):
             plan = plan_trip(world, req)
             st.session_state.store = TripStore(plan.trip, plan.bookings, world)
-            st.session_state.agent = PlanBAgent(st.session_state.store, st.session_state.llm, avoided=set(req.avoid))
+            st.session_state.agent = PlanBAgent(st.session_state.store, st.session_state.llm, avoided=set(req.avoid), cross_check=True)
             st.session_state.turns = []
             st.session_state.trip_request = None
             status = ("✅ 已知硬约束全部通过" if plan.validation.feasibility_status == "valid"
@@ -404,7 +404,7 @@ with tab_new:
                                       arrival_at=datetime.combine(sd, arr, tzinfo=world.tz),
                                       departure_at=datetime.combine(ed, dep, tzinfo=world.tz))
             st.session_state.store = TripStore(trip, [], world)
-            st.session_state.agent = PlanBAgent(st.session_state.store, st.session_state.llm)
+            st.session_state.agent = PlanBAgent(st.session_state.store, st.session_state.llm, cross_check=True)
             st.session_state.turns = []
             st.session_state.flash = ("success", f"已生成 {len(trip.activities)} 项活动的初始行程。")
             st.rerun()

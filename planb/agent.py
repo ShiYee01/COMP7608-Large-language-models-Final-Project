@@ -103,9 +103,10 @@ def _amounts(text: str) -> set[str]:
 
 
 class PlanBAgent:
-    def __init__(self, store: TripStore, llm: LLMClient, avoided: set[str] | None = None):
+    def __init__(self, store: TripStore, llm: LLMClient, avoided: set[str] | None = None, cross_check: bool = False):
         self.store = store
         self.llm = llm
+        self.cross_check = cross_check  # check the LLM reading of edits against rules (see edits.extract_edit)
         self.avoided: set[str] = set(avoided or ())  # places the traveller said they do not want
 
     def handle_edit(self, text: str, kind: str, turn: "AgentTurn") -> "AgentTurn":
@@ -114,7 +115,7 @@ class PlanBAgent:
 
         trip, bookings, world = self.store.trip, self.store.bookings, self.store.world
         t0 = time.perf_counter()
-        req, method = extract_edit(text, kind, trip, world, self.llm, turn.usage)
+        req, method = extract_edit(text, kind, trip, world, self.llm, turn.usage, cross_check=self.cross_check)
         turn.parse_method = method
         turn.steps.append(AgentStep("UNDERSTANDING_REQUEST", f"行程修改：{req.kind}（解析方式: {method}）",
                                     "extract_edit", (time.perf_counter() - t0) * 1000))

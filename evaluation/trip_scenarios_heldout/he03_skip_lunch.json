@@ -1,0 +1,33 @@
+{
+ "type": "edit",
+ "base": "edit_base.json",
+ "split": "heldout",
+ "id": "he03_skip_lunch",
+ "request": "12号中午不用给我留吃饭的时间了。",
+ "why": "只去掉 12 号的午餐时段，其他全部不动，也不要自己补新的景点。",
+ "expected": {
+  "status": "ok",
+  "removed": [
+   "e8"
+  ],
+  "must_keep": [
+   "e1",
+   "e2",
+   "e4",
+   "e5",
+   "e6",
+   "e7",
+   "e9",
+   "e10"
+  ],
+  "added_tags_any": [],
+  "added_place": null,
+  "must_not_use": [],
+  "unknown_expected": false
+ },
+ "gold_edit": {
+  "kind": "skip_meal",
+  "day": "2026-12-12",
+  "meal": "lunch"
+ }
+}

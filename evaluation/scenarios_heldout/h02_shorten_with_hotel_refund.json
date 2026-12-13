@@ -1,0 +1,46 @@
+{
+ "split": "heldout",
+ "scenario_id": "h02_shorten_with_hotel_refund",
+ "category": "trip_shortening",
+ "description": "提前一天回国：改签费 ¥200 + 票价差 ¥100，酒店提前退房退 ¥400 → 净额 −¥100",
+ "user_request": "公司临时叫我回去，我得提前一天走，改坐12月11号晚上的航班。",
+ "overrides": {
+  "bookings": {
+   "hotel-1": {
+    "policy.early_checkout_refund_minor": 40000,
+    "policy.conditions": "提前退房退还未住一晚的 ¥400；续住按报价"
+   }
+  }
+ },
+ "gold_event": {
+  "event_type": "trip_shortening",
+  "parameters": {
+   "new_end_date": "2026-12-11"
+  }
+ },
+ "ground_truth": {
+  "expected_status": "ok",
+  "affected_booking_ids": [
+   "flight-ret",
+   "hotel-1"
+  ],
+  "expected_cost_minor": -10000,
+  "cost_unknown": false,
+  "must_keep": [
+   "a1",
+   "a2",
+   "a3",
+   "a4",
+   "a5",
+   "a6",
+   "a7",
+   "a8"
+  ],
+  "must_change": [
+   "a9",
+   "a10",
+   "a11",
+   "a12"
+  ]
+ }
+}

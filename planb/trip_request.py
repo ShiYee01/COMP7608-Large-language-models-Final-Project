@@ -155,10 +155,11 @@ def _context(world: World, today: date, previous: Optional[TripRequest]) -> str:
 
 def extract_trip_request(text: str, world: World, llm: LLMClient, today: date | None = None,
                          previous: TripRequest | None = None, usage: LLMUsage | None = None,
-                         max_attempts: int = 2) -> tuple[TripRequest, str]:
+                         max_attempts: int = 2, cross_check: bool = False) -> tuple[TripRequest, str]:
     """Return (request, method) where method is 'llm', 'rule_fallback' or 'rule'.
 
     With `previous`, `text` is a correction ("my hotel is actually in Asakusa") applied to it.
+    With `cross_check`, the LLM reading of a new request is checked against the rule extractor (see cross_check_request).
     """
     today = today or date.today()
     if llm.is_mock:
@@ -176,11 +177,44 @@ def extract_trip_request(text: str, world: World, llm: LLMClient, today: date | 
             err = "Your reply was not valid JSON."
         else:
             try:
-                return sanitize(TripRequest.model_validate(_clean_raw(data)), world), "llm"
+                req = sanitize(TripRequest.model_validate(_clean_raw(data)), world)
+                if cross_check and previous is None:
+                    req = cross_check_request(req, text, world, today)
+                return req, "llm"
             except (ValidationError, ValueError, TypeError) as e:
                 err = f"Schema validation failed: {str(e)[:500]}"
         messages += [{"role": "assistant", "content": r.text}, {"role": "user", "content": err + " Reply with corrected JSON only."}]
     return _rule_extract(text, world, today, previous), "rule_fallback"
+
+
+FLIGHT_WORD = {"flight_arrival": "去程航班", "flight_departure": "返程航班"}
+
+
+def cross_check_request(req: TripRequest, text: str, world: World, today: date) -> TripRequest:
+    """Check the LLM reading against the rule extractor for the facts that must not be wrong.
+
+    The rule extractor only reads explicit patterns ("12月10日到12日", "17号下午5点…起飞"), so when it finds a
+    complete date range or a flight time, that reading is taken and the traveller is asked to confirm it in the
+    read-back. It never removes anything the LLM found.
+    """
+    rule = _rule_extract(text, world, today, None)
+    out = req.model_copy(deep=True)
+    if rule.start_date and rule.end_date and (out.start_date, out.end_date) != (rule.start_date, rule.end_date):
+        out.start_date, out.end_date = rule.start_date, rule.end_date
+        out.notes.append(f"日期按原文核对为 {rule.start_date:%m月%d日} – {rule.end_date:%m月%d日}，请确认")
+    for kind, word in FLIGHT_WORD.items():
+        rb = next((b for b in rule.bookings if b.kind == kind and b.start is not None), None)
+        if rb is None:
+            continue
+        lb = next((b for b in out.bookings if b.kind == kind), None)
+        when = f"{world.local(rb.start):%m/%d %H:%M}"
+        if lb is None:
+            out.bookings.append(rb)
+            out.notes.append(f"原文提到了{word}（{when}），已补上，请确认")
+        elif lb.start != rb.start or lb.place_id != rb.place_id:
+            lb.start, lb.place_id = rb.start, rb.place_id
+            out.notes.append(f"{word}按原文核对为 {when}，请确认")
+    return out
 
 
 def _clean_raw(data: dict) -> dict:

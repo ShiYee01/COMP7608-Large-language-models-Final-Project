@@ -141,3 +141,30 @@ def test_suggestion_before_lunch_never_breaks_travel_to_an_early_flight(xworld):
                                               start="2026-11-17T15:00:00+09:00")])
     plan = plan_trip(xworld, sanitize(req, xworld))
     assert not plan.validation.hard_violations
+
+
+class _FakeLLM:
+    """Stands in for a real model and returns one fixed reply (no network)."""
+    is_mock = False
+
+    def __init__(self, reply: str):
+        self.reply = reply
+
+    def chat(self, messages, max_tokens=0, mock=None):
+        from planb.llm import LLMResponse
+        return LLMResponse(text=self.reply)
+
+
+def test_cross_check_restores_a_missed_flight_and_corrects_a_wrong_one(xworld):
+    import json
+    text = "我1月8日到10日去东京，住新宿。8号上午10点落地成田，10号晚上7点从羽田起飞。"
+    llm_reply = json.dumps({"start_date": "2027-01-08", "end_date": "2027-01-10", "hotel": {"place_id": "hotel_shinjuku"},
+                            "bookings": [{"kind": "flight_arrival", "place_id": "haneda_airport",
+                                          "start": "2027-01-08T10:00:00+09:00"}]})
+    plain, _ = extract_trip_request(text, xworld, _FakeLLM(llm_reply), today=date(2026, 12, 13))
+    checked, _ = extract_trip_request(text, xworld, _FakeLLM(llm_reply), today=date(2026, 12, 13), cross_check=True)
+    assert [b.kind for b in plain.bookings] == ["flight_arrival"]  # the model's reading, unchanged by default
+    kinds = {b.kind: b for b in checked.bookings}
+    assert kinds["flight_arrival"].place_id == "narita_airport"
+    assert xworld.local(kinds["flight_departure"].start).hour == 19
+    assert any("请确认" in n for n in checked.notes)

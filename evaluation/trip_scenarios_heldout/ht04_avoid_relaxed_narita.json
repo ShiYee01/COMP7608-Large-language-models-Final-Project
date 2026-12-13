@@ -1,0 +1,71 @@
+{
+ "type": "trip_setup",
+ "today": "2026-11-19",
+ "split": "heldout",
+ "expected_status": "ok",
+ "id": "ht04_avoid_relaxed_narita",
+ "category": "avoid_and_pace",
+ "request": "12月23日到24日，住浅草。人多的地方不想去，比如涩谷十字路口和竹下通。喜欢安静和有历史感的地方，节奏轻松一点。23号中午12点到成田，24号下午6点从成田起飞。",
+ "why": "两处“不想去”必须避开；节奏轻松（每天最多 3 个景点）；成田离市区远，两头都要留足交通时间。",
+ "gold_request": {
+  "start_date": "2026-12-23",
+  "end_date": "2026-12-24",
+  "must_visit": [],
+  "must_visit_days": {},
+  "avoid": [
+   "shibuya_crossing",
+   "harajuku_takeshita"
+  ],
+  "interests_required": [
+   "quiet",
+   "history"
+  ],
+  "interests_allowed": [
+   "culture",
+   "nature"
+  ],
+  "pace": "relaxed",
+  "hotel_place_id": "hotel_asakusa",
+  "bookings": [
+   {
+    "kind": "flight_arrival",
+    "place_id": "narita_airport",
+    "start": "2026-12-23T12:00:00+09:00"
+   },
+   {
+    "kind": "flight_departure",
+    "place_id": "narita_airport",
+    "start": "2026-12-24T18:00:00+09:00"
+   }
+  ],
+  "unknown_places": []
+ },
+ "plan_checks": {
+  "must_include": [],
+  "must_exclude": [
+   "shibuya_crossing",
+   "harajuku_takeshita"
+  ],
+  "on_day": {},
+  "not_on_day": {},
+  "locked_at": [
+   {
+    "kind": "flight_arrival",
+    "place_id": "narita_airport",
+    "start": "2026-12-23T12:00:00+09:00"
+   },
+   {
+    "kind": "flight_departure",
+    "place_id": "narita_airport",
+    "start": "2026-12-24T18:00:00+09:00"
+   }
+  ],
+  "no_visits_on": [],
+  "expected_unplaceable": [],
+  "max_visits_per_day": 3,
+  "preference_tags": [
+   "quiet",
+   "history"
+  ]
+ }
+}

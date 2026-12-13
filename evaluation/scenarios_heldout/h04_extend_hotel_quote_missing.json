@@ -1,0 +1,45 @@
+{
+ "split": "heldout",
+ "scenario_id": "h04_extend_hotel_quote_missing",
+ "category": "trip_extension",
+ "description": "延长一天：机票改签价已知，但酒店没给续住报价 → 总额必须是“未知”，不能当 0",
+ "user_request": "我想晚一天回去，12月13号再走，酒店那边还没问价格。",
+ "overrides": {
+  "bookings": {
+   "hotel-1": {
+    "quotes": []
+   }
+  }
+ },
+ "gold_event": {
+  "event_type": "trip_extension",
+  "parameters": {
+   "new_end_date": "2026-12-13"
+  }
+ },
+ "ground_truth": {
+  "expected_status": "ok",
+  "affected_booking_ids": [
+   "flight-ret",
+   "hotel-1"
+  ],
+  "expected_cost_minor": null,
+  "cost_unknown": true,
+  "must_keep": [
+   "a1",
+   "a2",
+   "a3",
+   "a4",
+   "a5",
+   "a6",
+   "a7",
+   "a8",
+   "a9",
+   "a10",
+   "a11"
+  ],
+  "must_change": [
+   "a12"
+  ]
+ }
+}
