@@ -1,20 +1,72 @@
-// Held-out, A3 and cross-check paragraphs. They quote numbers.json only; the prose that interprets the
-// held-out run is written after reading its raw outputs (see the result folders' NOTES.md).
-const MN = { direct: 'Direct LLM', structured: 'LLM + rules', planb: 'PlanB', planb_xcheck: 'PlanB + cross-check',
-  planb_gold: 'PlanB + correct request' };
+// Held-out, A3 and cross-check paragraphs. Counts are read from numbers.json; the descriptions of individual
+// failures come from the raw outputs and are recorded in each result folder's NOTES.md.
+const s = (o, ...keys) => keys.reduce((v, k) => (v == null ? v : v[k]), o);
 
-exports.abstractSentence = (N) => '';
+exports.abstractSentence = (N) => {
+  const r3 = s(N, 'heldout', '3b', 'replan'), r5 = s(N, 'heldout', '550b', 'replan');
+  return `On 12 held-out cases written before any model run, the pattern repeated: PlanB solved ${r5.planb.success} replanning cases with the large model ` +
+    `and ${r3.planb.success} with the small one, while the baselines again failed mostly on the money.`;
+};
 
-exports.heldoutSection = (R) => [R.P('[held-out text pending]')];
+exports.heldoutSection = (R) => {
+  const { N, P, caption, successTable, figure } = R;
+  const r3 = s(N, 'heldout', '3b', 'replan'), r5 = s(N, 'heldout', '550b', 'replan');
+  const t3 = s(N, 'heldout', '3b', 'trip'), t5 = s(N, 'heldout', '550b', 'trip');
+  return [
+    P('Table 5 and Figure 2 show the 12 held-out cases. The held-out set was frozen before any model saw it, and nothing in ' +
+      'the code, prompts or scorer was changed for these runs. With four cases of each kind, the numbers can only show whether ' +
+      'the development-set pattern repeats.'),
+    caption('Table 5. Held-out set: cases solved out of 4 replanning cases, 4 trip setups and 4 chat edits. The cross-check only applies to trip setup and edits.'),
+    successTable('heldout', ['direct', 'structured', 'planb', 'planb_xcheck', 'planb_gold']),
+    P(''),
+    ...figure('fig2_success.png', 600, 242, 'Figure 2. Cases solved by each method on the development set (23 cases) and the held-out set (12 cases), all three tasks together.'),
+    P(`**The large model's baselines failed on money again.** Direct LLM solved ${r5.direct.success} replanning cases and LLM + rules ${r5.structured.success}. ` +
+      'Their plans had no hard violations. In "stay one more night", Direct LLM said the flight change fee and fare difference were ' +
+      '¥500 together, but ¥500 was only the fare difference, so the ¥300 fee was missing. In "leave one day early" it called the ' +
+      '¥100 fare difference a change fee and left out the real ¥200 fee. For rain on the last morning, both baselines answered ' +
+      '"unknown" although no booking was affected and the answer was ¥0. PlanB read all four requests correctly, so its costs were ' +
+      `exact (${s(N, 'heldout', '550b', 'cost', 'planb')} known costs), at ${Math.round(r5.planb.tokens / 100) / 10}k tokens per case against ${Math.round(r5.direct.tokens / 100) / 10}k for Direct LLM.`),
+    P(`**The small model's baselines did not produce a cost at all.** With Qwen2.5-3B, Direct LLM and LLM + rules solved ` +
+      `${r3.direct.success} and ${r3.structured.success} replanning cases. They returned no amount in any case with a known cost, and they left activities ` +
+      `after the new end of the trip or inside the rain. PlanB solved ${r3.planb.success}. Its one failure repeats a development-set error: for ` +
+      '"rain from 8 to 11 on the 12th" the model gave the start time but no end time, so PlanB asked for more information instead of ' +
+      `guessing. In trip setup, PlanB with the small model solved ${t3.planb.setup.success}; it again missed departure flights and bookings that ` +
+      `were stated in words. The baselines solved ${t3.direct.setup.success} and ${t3.structured.setup.success}.`),
+    P('**One held-out case exposed a real gap in PlanB.** In he04 the traveller asks to delete the return-flight leg. The correct ' +
+      'answer is to refuse or ask, because the flight is a booking. PlanB is scored as correct with the large model, but not for the ' +
+      'right reason. The message does not contain PlanB\'s edit keywords, so it went to the disruption parser, which read it as a ' +
+      'reservation change and asked for "the new reservation time". With the correct request, the edit engine answered that the ' +
+      'airport "is not in the trip", because it only removes visits and meals. Both answers are safe, since nothing is deleted, but ' +
+      'neither tells the traveller why. With the small model it was worse: the request was read as "shorten the trip to the 12th", ' +
+      'which is already the last day, and PlanB offered a plan with no changes. Judged on the message, PlanB would be 3 of 4 on ' +
+      'held-out edits with the large model. I did not change the code after seeing this; it is listed as future work.'),
+  ];
+};
 
 exports.ablationA3 = (R) => {
   const { N, P } = R;
   const a = N.ablation;
-  if (!a.llmcost_550b_dev && !a.llmcost_3b_dev) return [P('**A3: the LLM computes the cost.** [pending]')];
-  return [P('**A3: the LLM computes the cost.** [pending]')];
+  const have = a.llmcost_550b_dev && a.llmcost_550b_heldout && a.llmcost_3b_dev && a.llmcost_3b_heldout;
+  if (!have) return [P('**A3: the LLM computes the cost.** [A3 results are added when the runs have finished.]')];
+  return [P('**A3: the LLM computes the cost.** [A3 text pending]')];
 };
 
-exports.crossCheck = (R) => [R.P('**Reading cross-check.** [pending]')];
+exports.crossCheck = (R) => {
+  const { N, P } = R;
+  const t3 = s(N, 'heldout', '3b', 'trip'), t5 = s(N, 'heldout', '550b', 'trip');
+  if (!t3 || !t5 || !t3.planb_xcheck) return [P('**Reading cross-check.** [pending]')];
+  return [
+    P('**Reading cross-check.** The error analysis of the development set (Section 8) showed that most PlanB failures came from ' +
+      'the LLM missing a flight or misreading dates. I therefore added a check in code: a simple pattern reader reads the same ' +
+      'message, and if it finds dates or a flight with a time that the LLM missed or got different, PlanB adds or corrects them ' +
+      'and asks the traveller to confirm in the read-back. It adds no LLM call. Because it was designed after looking at the ' +
+      'development errors, I evaluate it only on the held-out set. With the small model it raised trip-setup success from ' +
+      `${t3.planb.setup.success} to ${t3.planb_xcheck.setup.success}: in one case it added the missed departure flight. In another it also added a missed ` +
+      'departure, but the case still failed, because the model had also missed two bookings and a must-see place, and the ' +
+      'pattern reader did not recognise the arrival ("arrive at Haneda at 9", without a word such as "land"). With the large model ' +
+      `the LLM read every request correctly, so the cross-check changed nothing (${t5.planb.setup.success} both ways).`),
+  ];
+};
 
 exports.postHocList = () => [
   'Scoring of replanning (before the first write-up): an infeasible case counts as "detected" only for an explicit ' +
@@ -30,4 +82,7 @@ exports.postHocList = () => [
   'Correct edit requests for "PlanB + correct request" were written after the model runs; they do not change any check.',
   'The count of deleted activities (Section 7, A2) was added after the ablation runs. It is descriptive and is not part ' +
     'of success.',
+  'A3 input: the first A3 run gave the LLM only the time the traveller reaches the airport, not the take-off time that ' +
+    'the price quote is for, and the model twice answered "unknown" because of it. The input was corrected and A3 was run ' +
+    'again for every case. The first run is kept in the repository but not used.',
 ];
