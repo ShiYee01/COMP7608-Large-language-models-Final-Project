@@ -139,6 +139,28 @@ python evaluation/run_eval.py --run-name my-model
   - PlanB 的每一次失败都是读错了请求，最常见的是漏掉返程航班。请求正确时规划器 8/8、修改引擎 5/5。
   - 这就是应用在规划之前先把理解的内容复述给用户、让用户一句话更正的原因。
 
+### 留出集（12 个新案例）与消融实验
+
+留出集（`evaluation/scenarios_heldout/`、`evaluation/trip_scenarios_heldout/`，由 `scripts/build_heldout_scenarios.py`
+生成）包括 4 个改计划场景、4 个新建行程和 4 个聊天修改。它在任何模型运行之前就写好并核对过，这些运行没有做任何修改
+（`python evaluation/run_eval.py --split heldout`、`python evaluation/trip_eval.py --split heldout`）。
+
+| 方法 | 改计划 3B | 550B | 新建行程 3B | 550B | 修改 3B | 550B |
+|---|---|---|---|---|---|---|
+| direct | 0/4 | 1/4 | 0/4 | 2/4 | 0/4 | 3/4 |
+| structured | 0/4 | 3/4 | 0/4 | 4/4 | 0/4 | 4/4 |
+| planb | 3/4 | 4/4 | 2/4 | 4/4 | 3/4 | 4/4* |
+| planb_xcheck（读取交叉核对） | – | – | 3/4 | 4/4 | 3/4 | 4/4* |
+| planb_gold | 4/4 | 4/4 | 4/4 | 4/4 | 4/4* | 4/4* |
+
+\* he04（删除已订的返程航班）因为什么都没删所以算成功，但 PlanB 的回复没有说明航班是已订项目；见运行的 NOTES。这是一个已知缺口。
+
+消融实验（用正确请求，不调用 LLM；`evaluation/results/ablations-gold-dev/` 和留出集运行）：
+- **A1，去掉校验器：** 开发集 4/10、留出集 2/4，完整版是 10/10 和 4/4。
+- **A2，去掉局部修复：** 仍是 10/10 和 4/4，但开发集删掉了 9 项活动（有修复时 2 项），留出集 4 项（2 项）。
+- **A3，让 LLM 根据 PlanB 的正确方案算费用：** Qwen2.5-3B 在已知费用上是 0/7（开发集）和 0/3（留出集），费用引擎是 7/7 和 3/3。
+  大模型的 A3 见 `evaluation/results/ablation-llmcost-nemotron-3-ultra-*`。
+
 ## 仓库结构
 
 ```

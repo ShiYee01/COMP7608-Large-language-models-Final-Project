@@ -13,13 +13,13 @@ exports.heldoutSection = (R) => {
   const r3 = s(N, 'heldout', '3b', 'replan'), r5 = s(N, 'heldout', '550b', 'replan');
   const t3 = s(N, 'heldout', '3b', 'trip'), t5 = s(N, 'heldout', '550b', 'trip');
   return [
-    P('Table 5 and Figure 2 show the 12 held-out cases. The held-out set was frozen before any model saw it, and nothing in ' +
+    P('Table 4 and Figure 3 show the 12 held-out cases. The held-out set was frozen before any model saw it, and nothing in ' +
       'the code, prompts or scorer was changed for these runs. With four cases of each kind, the numbers can only show whether ' +
       'the development-set pattern repeats.'),
-    caption('Table 5. Held-out set: cases solved out of 4 replanning cases, 4 trip setups and 4 chat edits. The cross-check only applies to trip setup and edits.'),
+    caption('Table 4. Held-out set: cases solved out of 4 replanning cases, 4 trip setups and 4 chat edits. The cross-check only applies to trip setup and edits.'),
     successTable('heldout', ['direct', 'structured', 'planb', 'planb_xcheck', 'planb_gold']),
     P(''),
-    ...figure('fig2_success.png', 600, 242, 'Figure 2. Cases solved by each method on the development set (23 cases) and the held-out set (12 cases), all three tasks together.'),
+    ...figure('fig2_success.png', 600, 242, 'Figure 3. Cases solved by each method on the development set (23 cases) and the held-out set (12 cases), all three tasks together.'),
     P(`**The large model's baselines failed on money again.** Direct LLM solved ${r5.direct.success} replanning cases and LLM + rules ${r5.structured.success}. ` +
       'Their plans had no hard violations. In "stay one more night", Direct LLM said the flight change fee and fare difference were ' +
       '¥500 together, but ¥500 was only the fare difference, so the ¥300 fee was missing. In "leave one day early" it called the ' +
@@ -46,10 +46,22 @@ exports.heldoutSection = (R) => {
 exports.ablationA3 = (R) => {
   const { N, P } = R;
   const a = N.ablation;
-  const have = a.llmcost_550b_dev && a.llmcost_550b_heldout && a.llmcost_3b_dev && a.llmcost_3b_heldout;
-  if (!have) return [P('**A3: the LLM computes the cost.** [A3 results are added when the runs have finished.]')];
-  return [P('**A3: the LLM computes the cost.** [A3 text pending]')];
+  const c3d = s(a, 'llmcost_3b_dev', 'planb_gold_llmcost'), c3h = s(a, 'llmcost_3b_heldout', 'planb_gold_llmcost');
+  const c5d = s(a, 'llmcost_550b_dev', 'planb_gold_llmcost'), c5h = s(a, 'llmcost_550b_heldout', 'planb_gold_llmcost');
+  const intro = '**A3: the LLM computes the cost.** Here PlanB runs on the correct request, so the plan and the list of ' +
+    'affected bookings are right. Then, instead of the cost engine, the LLM computes the cost from those bookings and the full ' +
+    'booking data, with the same cost rules that LLM + rules gets. This isolates the money part. ';
+  const small = c3d && c3h ? `With the small model, A3 got ${c3d} known costs right on the development set and ${c3h} on the held-out set, ` +
+    'against 7/7 and 3/3 for the cost engine. It copied amounts in fen as yuan (¥35,000 for a ¥350 fare difference), added a ' +
+    '"change fee" in rain cases where no booking was affected, and gave a number when a price was missing. ' : '';
+  const large = c5d && c5h ? HO_LARGE(c5d, c5h) : '[Large-model A3 results are added when the run has finished.]';
+  return [P(intro + small + large)];
 };
+
+// Filled in after reading the large model's A3 outputs.
+function HO_LARGE(dev, held) {
+  return `With the large model, A3 got ${dev} on the development set and ${held} on the held-out set. [description pending]`;
+}
 
 exports.crossCheck = (R) => {
   const { N, P } = R;

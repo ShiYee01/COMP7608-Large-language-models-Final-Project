@@ -128,6 +128,30 @@ How to read this:
     planner gets 8/8 and the edit engine 5/5.
   - This is why the app reads the request back to the traveller for a one-sentence correction before planning.
 
+### Held-out set (12 new cases) and ablations
+
+The held-out set (`evaluation/scenarios_heldout/`, `evaluation/trip_scenarios_heldout/`, built by
+`scripts/build_heldout_scenarios.py`) has 4 replanning cases, 4 trip setups and 4 chat edits. It was written and
+reviewed before any model was run on it, and nothing was changed for these runs
+(`python evaluation/run_eval.py --split heldout`, `python evaluation/trip_eval.py --split heldout`).
+
+| method | replanning 3B | 550B | setup 3B | 550B | edits 3B | 550B |
+|---|---|---|---|---|---|---|
+| direct | 0/4 | 1/4 | 0/4 | 2/4 | 0/4 | 3/4 |
+| structured | 0/4 | 3/4 | 0/4 | 4/4 | 0/4 | 4/4 |
+| planb | 3/4 | 4/4 | 2/4 | 4/4 | 3/4 | 4/4* |
+| planb_xcheck (reading cross-check) | – | – | 3/4 | 4/4 | 3/4 | 4/4* |
+| planb_gold | 4/4 | 4/4 | 4/4 | 4/4 | 4/4* | 4/4* |
+
+\* he04 (delete the booked return flight) is scored as a success because nothing was deleted, but PlanB's message
+does not explain that the flight is a booking; see the run NOTES. This is a known gap.
+
+Ablations (correct request, no LLM; `evaluation/results/ablations-gold-dev/` and the held-out runs):
+- **A1, no validator:** 4/10 on dev and 2/4 on held-out, against 10/10 and 4/4.
+- **A2, no local repair:** still 10/10 and 4/4, but 9 activities deleted on dev (2 with repair) and 4 on held-out (2).
+- **A3, the LLM computes the cost from PlanB's correct plan:** Qwen2.5-3B 0/7 (dev) and 0/3 (held-out) known costs,
+  against 7/7 and 3/3 for the cost engine. Large-model A3: see `evaluation/results/ablation-llmcost-nemotron-3-ultra-*`.
+
 ## Repository layout
 
 ```

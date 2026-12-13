@@ -23,6 +23,7 @@ exports.build = (R) => {
       `and ${d5.planb.success} with the large model, against ${d5.direct.success} and ${d5.structured.success}. ` +
       `It used about one fifth of the tokens. Even the large model forgot a change fee in its own cost answers, while PlanB's cost was exact in every case it read correctly. ` +
       (heldReady ? HO.abstractSentence(N) + ' ' : '') +
+      (s(N, 'ablation', 'llmcost_3b_dev') ? `When the small model was given a correct plan and asked only to compute the cost, it got ${s(N, 'ablation', 'llmcost_3b_dev', 'planb_gold_llmcost')} development costs right. ` : '') +
       'Almost every remaining PlanB error came from the LLM misreading the request, which suggests where the next effort should go.'),
 
     // ------------------------------------------------------------------ 1 Introduction
@@ -147,10 +148,10 @@ exports.build = (R) => {
     P(''),
     P('PlanB is also much cheaper, because its LLM does not need to read the travel matrix or write a whole plan. It used about ' +
       'one fifth of the tokens of a baseline for replanning, and between a fifth and an eighth for trip setup and edits (Table 3). On the laptop ' +
-      'CPU this is the difference between about 45 seconds and 8 minutes per request (Figure 3).'),
+      'CPU this is the difference between about 45 seconds and 8 minutes per request (Figure 2).'),
     caption('Table 3. Trip setup and chat edits on the development set: average tokens per case.'),
     tripCostTable(),
-    ...figure('fig3_small_model_cost.png', 600, 215, 'Figure 3. Cost of each method with the small model on a laptop CPU (development set, replanning).'),
+    ...figure('fig3_small_model_cost.png', 600, 215, 'Figure 2. Tokens and seconds per request for each method with the small model on a laptop CPU (development set).'),
 
     H2('6.2 Held-out set'),
     ...(heldReady ? HO.heldoutSection(R) : [P('[Held-out results are added when both runs have finished.]')]),
@@ -167,7 +168,11 @@ exports.build = (R) => {
       'fewer activities is still feasible and our success metric does not punish deletion. To show what repair adds, I counted ' +
       `the original activities missing from the new plan: ${Math.round(g.planb_gold_norepair.dropped * 8)} on the 8 solvable cases without repair, against ` +
       `${Math.round(g.planb_gold.dropped * 8)} with repair. This count was added after the runs and is descriptive only.`),
-    caption('Table 4. Ablations A1 and A2 on the development replanning cases, using the correct request (no LLM).'),
+    ...(N.ablation.gold_heldout_550b ? [P(`On the held-out set the picture was the same: without the validator ` +
+      `${N.ablation.gold_heldout_550b.planb_gold_novalid.success} cases were solved (one plan kept activities after the shortened trip, one left an ` +
+      `outdoor activity in the rain), and without repair ${Math.round(N.ablation.gold_heldout_550b.planb_gold_norepair.dropped * 4)} activities ` +
+      `were deleted against ${Math.round(N.ablation.gold_heldout_550b.planb_gold.dropped * 4)} with repair.`)] : []),
+    caption('Table 5. Ablations A1 and A2 on the development replanning cases, using the correct request (no LLM).'),
     ablationTable(),
     ...figure('fig4_ablation.png', 560, 200, 'Figure 4. Removing the validator breaks plans; removing local repair keeps plans feasible but deletes many more activities.'),
     ...HO.ablationA3(R),
@@ -176,7 +181,9 @@ exports.build = (R) => {
     // ------------------------------------------------------------------ 8 Error analysis
     H1('8. Error Analysis'),
     P('I read every failed PlanB case in the raw outputs. With the correct request, PlanB\'s code solved every development case ' +
-      '(Table 1, last row), so every PlanB failure on the development set started with the LLM misreading the request.'),
+      '(Table 1, last row), so every PlanB failure on the development set started with the LLM misreading the request. ' +
+      'The same holds on the held-out set, with one exception: the request to delete a booked flight (he04, Section 6.2), which ' +
+      'is a gap in PlanB\'s design rather than a reading error.'),
     P('**The small model misread times and flights.** In the replanning set it read "heavy rain from 8 am to 1 pm" as 8 to 12, ' +
       'so the repair left one activity in the last hour of rain. In another case it returned no end time for "I cannot arrive ' +
       'before 10:30", so PlanB asked for more information; this is safe but counted as a failure. In trip setup, the most ' +
@@ -200,7 +207,9 @@ exports.build = (R) => {
       'the system author; the held-out set reduces but does not remove this bias. The world is a simulated Tokyo with synthetic ' +
       'travel times and prices, and only Chinese and English requests were tested. Only two models were used, and the large one ' +
       'ran on a free tier whose availability and speed change over time, so its latency numbers are only indicative. Finally, ' +
-      'PlanB handles the six event types it was built for; a request outside them is turned into a question, not a plan.'),
+      'PlanB handles the six event types it was built for; a request outside them is turned into a question, not a plan. ' +
+      'The held-out set also showed that a chat request to delete a booked item is not routed to the edit engine and not ' +
+      'explained to the traveller; this is left for future work.'),
 
     // ------------------------------------------------------------------ 10 Lessons and conclusion
     H1('10. Lessons Learned and Conclusion'),
