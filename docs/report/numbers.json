@@ -744,7 +744,13 @@
    "planb_gold": "3/3",
    "planb_gold_llmcost": "0/3"
   },
-  "llmcost_550b_dev": null,
-  "llmcost_550b_heldout": null
+  "llmcost_550b_dev": {
+   "planb_gold": "7/7",
+   "planb_gold_llmcost": "7/7"
+  },
+  "llmcost_550b_heldout": {
+   "planb_gold": "3/3",
+   "planb_gold_llmcost": "3/3"
+  }
  }
 }
