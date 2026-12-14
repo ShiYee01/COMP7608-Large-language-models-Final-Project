@@ -150,7 +150,8 @@ Ablations (correct request, no LLM; `evaluation/results/ablations-gold-dev/` and
 - **A1, no validator:** 4/10 on dev and 2/4 on held-out, against 10/10 and 4/4.
 - **A2, no local repair:** still 10/10 and 4/4, but 9 activities deleted on dev (2 with repair) and 4 on held-out (2).
 - **A3, the LLM computes the cost from PlanB's correct plan:** Qwen2.5-3B 0/7 (dev) and 0/3 (held-out) known costs,
-  against 7/7 and 3/3 for the cost engine. Large-model A3: see `evaluation/results/ablation-llmcost-nemotron-3-ultra-*`.
+  against 7/7 and 3/3 for the cost engine. Nemotron 550B 7/7 and 3/3: when cost is its only job and the affected bookings are
+  given, the large model gets it right (it missed fees when it planned and costed everything at once).
 
 ## Repository layout
 

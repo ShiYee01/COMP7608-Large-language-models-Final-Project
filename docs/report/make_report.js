@@ -25,12 +25,12 @@ const P = text => new Paragraph({ spacing: { after: 120, line: 264 }, children: 
 const H1 = t => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(t)] });
 const H2 = t => new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun(t)] });
 const bullet = t => new Paragraph({ numbering: { reference: 'bullets', level: 0 }, spacing: { after: 60, line: 264 }, children: runsOf(t) });
-const caption = t => new Paragraph({ alignment: AlignmentType.LEFT, spacing: { before: 60, after: 200 },
+const caption = t => new Paragraph({ alignment: AlignmentType.LEFT, spacing: { before: 60, after: 200 }, keepNext: t.startsWith('Table'),
   children: [new TextRun({ text: t, italics: true, size: 18, color: '404040' })] });
 
 function figure(file, widthPx, heightPx, cap) {
   const data = fs.readFileSync(path.join(HERE, 'figures', file));
-  return [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 120 },
+  return [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 120 }, keepNext: true,
     children: [new ImageRun({ type: 'png', data, transformation: { width: widthPx, height: heightPx },
       altText: { title: cap, description: cap, name: file } })] }), caption(cap)];
 }
@@ -39,12 +39,12 @@ const border = { style: BorderStyle.SINGLE, size: 4, color: 'A6A6A6' };
 function table(widths, rows, { align = [], boldRow = -1 } = {}) {
   return new Table({
     width: { size: widths.reduce((a, b) => a + b, 0), type: WidthType.DXA }, columnWidths: widths,
-    rows: rows.map((r, i) => new TableRow({ tableHeader: i === 0, children: r.map((c, j) => new TableCell({
+    rows: rows.map((r, i) => new TableRow({ tableHeader: i === 0, cantSplit: true, children: r.map((c, j) => new TableCell({
       width: { size: widths[j], type: WidthType.DXA },
       borders: { top: border, bottom: border, left: border, right: border },
       margins: { top: 50, bottom: 50, left: 90, right: 90 },
       shading: i === 0 ? { type: ShadingType.CLEAR, color: 'auto', fill: 'E8EEF6' } : undefined,
-      children: [new Paragraph({ alignment: j > 0 && align[j] !== 'l' ? AlignmentType.CENTER : AlignmentType.LEFT,
+      children: [new Paragraph({ keepNext: i < rows.length - 1, alignment: j > 0 && align[j] !== 'l' ? AlignmentType.CENTER : AlignmentType.LEFT,
         children: [new TextRun({ text: String(c ?? '–'), bold: i === 0 || i === boldRow, size: 18 })] })],
     })) })),
   });

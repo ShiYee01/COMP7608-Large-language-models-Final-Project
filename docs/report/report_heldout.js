@@ -19,7 +19,7 @@ exports.heldoutSection = (R) => {
     caption('Table 4. Held-out set: cases solved out of 4 replanning cases, 4 trip setups and 4 chat edits. The cross-check only applies to trip setup and edits.'),
     successTable('heldout', ['direct', 'structured', 'planb', 'planb_xcheck', 'planb_gold']),
     P(''),
-    ...figure('fig2_success.png', 600, 242, 'Figure 3. Cases solved by each method on the development set (23 cases) and the held-out set (12 cases), all three tasks together.'),
+    ...figure('fig2_success.png', 540, 218, 'Figure 3. Cases solved by each method on the development set (23 cases) and the held-out set (12 cases), all three tasks together.'),
     P(`**The large model's baselines failed on money again.** Direct LLM solved ${r5.direct.success} replanning cases and LLM + rules ${r5.structured.success}. ` +
       'Their plans had no hard violations. In "stay one more night", Direct LLM said the flight change fee and fare difference were ' +
       '¥500 together, but ¥500 was only the fare difference, so the ¥300 fee was missing. In "leave one day early" it called the ' +
@@ -60,7 +60,13 @@ exports.ablationA3 = (R) => {
 
 // Filled in after reading the large model's A3 outputs.
 function HO_LARGE(dev, held) {
-  return `With the large model, A3 got ${dev} on the development set and ${held} on the held-out set. [description pending]`;
+  return `With the large model, A3 got ${dev} on the development set and ${held} on the held-out set, with correct explanations ` +
+    'and "unknown" exactly where a price was missing. So the same model that forgot change fees when it had to plan and cost ' +
+    'everything at once made no error when it was given only the cost step and the affected bookings were already decided. ' +
+    'Two things still argue for the cost engine. The small model failed this narrow job completely, and the large model was ' +
+    'sensitive to its input: in the first A3 run, which by mistake gave it the time the traveller reaches the airport instead ' +
+    'of the take-off time, it answered "unknown" twice (Appendix A). Each call also took about 4k tokens and 40 to 70 seconds, ' +
+    'against no call for the engine.';
 }
 
 exports.crossCheck = (R) => {

@@ -23,7 +23,7 @@ exports.build = (R) => {
       `and ${d5.planb.success} with the large model, against ${d5.direct.success} and ${d5.structured.success}. ` +
       `It used about one fifth of the tokens. Even the large model forgot a change fee in its own cost answers, while PlanB's cost was exact in every case it read correctly. ` +
       (heldReady ? HO.abstractSentence(N) + ' ' : '') +
-      (s(N, 'ablation', 'llmcost_3b_dev') ? `When the small model was given a correct plan and asked only to compute the cost, it got ${s(N, 'ablation', 'llmcost_3b_dev', 'planb_gold_llmcost')} development costs right. ` : '') +
+      (s(N, 'ablation', 'llmcost_550b_dev') ? `When the LLM was given a correct plan and asked only for the cost, the large model got every known cost right, but the small model got none (${s(N, 'ablation', 'llmcost_3b_dev', 'planb_gold_llmcost')} and ${s(N, 'ablation', 'llmcost_3b_heldout', 'planb_gold_llmcost')}). ` : '') +
       'Almost every remaining PlanB error came from the LLM misreading the request, which suggests where the next effort should go.'),
 
     // ------------------------------------------------------------------ 1 Introduction
@@ -71,7 +71,7 @@ exports.build = (R) => {
       'against opening hours, travel times, bookings and the event; repairing the plan; finding the affected bookings; and ' +
       'computing the cost. The traveller makes the decisions: they confirm the read-back of their request and approve a change ' +
       'before it is committed.'),
-    ...figure('fig1_architecture.png', 600, 230, 'Figure 1. PlanB splits the work between the LLM (reading), code (checking, repairing, costing) and the traveller (approving).'),
+    ...figure('fig1_architecture.png', 560, 215, 'Figure 1. PlanB splits the work between the LLM (reading), code (checking, repairing, costing) and the traveller (approving).'),
     P('**Trip setup.** The traveller writes one paragraph, for example dates, hotel area, flights, two bookings and places they ' +
       'want to see. The LLM fills a `TripRequest` object. PlanB shows a read-back, including anything it could not read, and the ' +
       'planner then builds a day plan that keeps every booking at its time, fits the must-see places, leaves meal slots and adds ' +
@@ -151,7 +151,7 @@ exports.build = (R) => {
       'CPU this is the difference between about 45 seconds and 8 minutes per request (Figure 2).'),
     caption('Table 3. Trip setup and chat edits on the development set: average tokens per case.'),
     tripCostTable(),
-    ...figure('fig3_small_model_cost.png', 600, 215, 'Figure 2. Tokens and seconds per request for each method with the small model on a laptop CPU (development set).'),
+    ...figure('fig3_small_model_cost.png', 520, 186, 'Figure 2. Tokens and seconds per request for each method with the small model on a laptop CPU (development set).'),
 
     H2('6.2 Held-out set'),
     ...(heldReady ? HO.heldoutSection(R) : [P('[Held-out results are added when both runs have finished.]')]),
@@ -174,7 +174,7 @@ exports.build = (R) => {
       `were deleted against ${Math.round(N.ablation.gold_heldout_550b.planb_gold.dropped * 4)} with repair.`)] : []),
     caption('Table 5. Ablations A1 and A2 on the development replanning cases, using the correct request (no LLM).'),
     ablationTable(),
-    ...figure('fig4_ablation.png', 560, 200, 'Figure 4. Removing the validator breaks plans; removing local repair keeps plans feasible but deletes many more activities.'),
+    ...figure('fig4_ablation.png', 480, 171, 'Figure 4. Removing the validator breaks plans; removing local repair keeps plans feasible but deletes many more activities.'),
     ...HO.ablationA3(R),
     ...HO.crossCheck(R),
 
@@ -222,7 +222,8 @@ exports.build = (R) => {
     P('**Give the LLM a small job.** When the LLM only reads the request, a 3B model on a laptop gets most cases right, at a fifth ' +
       'of the tokens, and every remaining error is in one place, the reading, where it can be shown to the traveller and ' +
       'corrected. This also tells me where to improve next: a better reader, a read-back the traveller confirms, and cross-checks ' +
-      'like the one in Section 7.'),
+      'like the one in Section 7. The A3 ablation points the same way from the other side: the large model, which made money ' +
+      'errors when it did everything at once, computed every cost correctly when the cost was its only job.'),
     P('In short, combining the LLM with code worked better than either alone. The LLM handles the language, the code handles the ' +
       'facts, and the traveller keeps the final say.'),
 
