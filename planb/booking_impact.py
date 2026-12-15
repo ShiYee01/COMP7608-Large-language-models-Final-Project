@@ -1,4 +1,4 @@
-"""Booking dependency analysis (PROJECT_CONTEXT.md §10.1).
+"""Booking dependency analysis.
 
 Compares the original trip with a candidate trip (plus event context) and decides,
 for every booking, one of: unaffected / change_required / potentially_affected / unknown.

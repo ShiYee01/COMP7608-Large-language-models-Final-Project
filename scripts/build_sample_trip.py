@@ -1,6 +1,6 @@
 """Build the sample Tokyo 3-day trip and its bookings (SIMULATED demo data).
 
-Story D numbers from PROJECT_CONTEXT.md §4: return flight paid 1800, change fee 200,
+Cost example ("stay one more day"): return flight paid 1800, change fee 200,
 fare difference 350, extra hotel night 600  ->  incremental cost 1150 CNY.
 """
 import json

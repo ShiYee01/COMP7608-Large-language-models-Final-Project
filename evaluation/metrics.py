@@ -1,4 +1,4 @@
-"""Metrics (PROJECT_CONTEXT.md §14.4). The same deterministic validator judges every method."""
+"""Metrics. The same deterministic validator judges every method."""
 from __future__ import annotations
 
 from common import MethodOutput, Scenario

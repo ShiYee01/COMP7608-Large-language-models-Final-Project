@@ -1,6 +1,6 @@
 """Greedy deterministic scheduling helpers.
 
-Used for (a) initial itinerary generation (Story A) and (b) filling newly freed
+Used for (a) initial itinerary generation (trip setup) and (b) filling newly freed
 time (e.g. the extra day after a trip extension). The LLM only extracts
 preferences; the schedule itself is built here so it is always checkable.
 """
@@ -102,7 +102,7 @@ def generate_itinerary(
     departure_at: datetime | None = None,
     airport_place_id: str = "haneda_airport",
 ) -> Trip:
-    """Story A: build a structured initial itinerary from the static POI catalogue."""
+    """Trip setup: build a structured initial itinerary from the static POI catalogue."""
     tz = world.tz
     trip = Trip(trip_id=new_id("trip"), title=f"{destination} {start_date}~{end_date}", destination=destination,
                 start_date=start_date, end_date=end_date, party_size=party_size,

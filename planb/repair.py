@@ -1,4 +1,4 @@
-"""Local plan repair engine (PROJECT_CONTEXT.md §9).
+"""Local plan repair engine.
 
 Bounded beam search over local edits (Keep / Shift / Move-day / Replace / Remove)
 applied ONLY to activities affected by the event. Hard constraints are checked by

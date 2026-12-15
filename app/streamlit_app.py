@@ -23,7 +23,7 @@ from planb.trip_request import extract_trip_request, summarize  # noqa: E402
 st.set_page_config(page_title="PlanB — AI Travel Copilot", page_icon="🧭", layout="wide")
 
 PRESETS = {
-    "🧳 多待一天（Story D）": "我想在东京多待一天，12月13日再回来，之前安排好的景点尽量不要改。",
+    "🧳 多待一天": "我想在东京多待一天，12月13日再回来，之前安排好的景点尽量不要改。",
     "🌧️ 12/11 上午暴雨": "天气预报说12月11日上午8点到下午1点有暴雨，帮我调整一下行程。",
     "🌧️ 12/10 下午大雨": "12月10日下午1点到6点会下大雨，请帮我改一下当天的安排。",
     "🚫 博物馆闭馆": "东京国立博物馆12月12日临时闭馆，帮我换个安排。",
@@ -342,7 +342,7 @@ with tab_hist:
 
 
 # ---------------------------------------------------------------------------
-# New trip by conversation (Story A): one paragraph -> read-back -> plan
+# New trip by conversation: one paragraph -> read-back -> plan
 # ---------------------------------------------------------------------------
 EXAMPLE_REQUEST = ("我12月10日到12日去东京玩，想去浅草寺和秋叶原，不想去涩谷十字路口。我喜欢安静的地方，也喜欢二次元，"
                    "节奏轻松一点。我订了10号11:30到羽田的航班、12号18:00起飞的返程，酒店在新宿，"

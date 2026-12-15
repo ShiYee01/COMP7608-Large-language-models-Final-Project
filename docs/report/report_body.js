@@ -93,7 +93,7 @@ exports.build = (R) => {
       'is caught at once. The core package has about 3,500 lines and 73 unit tests. The demo is a Streamlit app. The LLM adapter ' +
       'speaks the OpenAI-compatible API, so the same code runs against a local llama-cpp server or a hosted model, and every reply ' +
       'is cached so that the evaluation can be re-scored without new calls.'),
-    P('The world is a simulated Tokyo: 71 places with opening hours, closing days and tags, a travel-time matrix, and sample ' +
+    P('The world is a simulated Tokyo: 47 places (24 of them in the base catalogue used for replanning) with opening hours, closing days and tags, a travel-time matrix, and sample ' +
       'flights, hotels, restaurants and tickets with change fees, refund rules and price quotes. All data is simulated and ' +
       'marked as such in the app.'),
     P('Three implementation rules matter for reliability. Money is stored as integers in the smallest currency unit, so there is ' +

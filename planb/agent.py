@@ -1,4 +1,4 @@
-"""PlanB agent orchestrator (PROJECT_CONTEXT.md §7).
+"""PlanB agent orchestrator.
 
 Design choice: a *constrained* single-agent workflow. The LLM is used where language
 understanding is needed (parse the request into a structured event, explain the

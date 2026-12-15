@@ -1,4 +1,4 @@
-"""Trip state store with Preview -> Approve -> Commit (PROJECT_CONTEXT.md §11).
+"""Trip state store with Preview -> Approve -> Commit.
 
 The LLM never gets access to this module's commit path; only an explicit user
 approval (UI button / API call) can commit a proposal.

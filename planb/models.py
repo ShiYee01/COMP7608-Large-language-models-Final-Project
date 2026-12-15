@@ -1,6 +1,6 @@
 """Core data models for PlanB.
 
-Conventions (see PROJECT_CONTEXT.md §6):
+Conventions:
 - Money is stored as integer minor units (CNY fen). ``None`` means UNKNOWN and is
   never the same as 0.
 - Datetimes are timezone-aware (trip timezone, e.g. Asia/Tokyo).

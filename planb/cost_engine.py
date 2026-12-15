@@ -1,4 +1,4 @@
-"""Deterministic incremental cost engine (PROJECT_CONTEXT.md §10).
+"""Deterministic incremental cost engine.
 
 Metric: ADDITIONAL OUT-OF-POCKET cash relative to the original plan, caused by
 changes to existing bookings (fees, fare differences, extra nights, minus

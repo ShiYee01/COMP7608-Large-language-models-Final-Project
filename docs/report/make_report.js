@@ -122,7 +122,7 @@ if (require.main === module) {
         new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun('PlanB: Splitting the Work Between an LLM and Code for Reliable Travel Planning and Replanning')] }),
         new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: AUTHOR, size: 21 })] }),
         new Paragraph({ spacing: { after: 240 }, children: [new TextRun({ text: 'COMP7608 Large Language Models, final project report, December 2026', size: 19, color: '595959' }),
-          new TextRun({ text: '   Code: https://github.com/ShiYee01/COMP7608-Large-language-models-Final-Project', size: 19, color: '595959' })] }),
+          new TextRun({ text: '   Code: https://github.com/ShiYee01/PlanB-Travel-Copilot', size: 19, color: '595959' })] }),
         ...children,
       ],
     }],
