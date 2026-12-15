@@ -1,0 +1,9 @@
+scenario,category,method,expected_status,pred_status,json_ok,format_errors,latency_s,llm_calls,tokens,parse_method,event_type_correct,status_correct,hard_violations,violation_rules,unknown_constraints,feasible,preservation,dropped_activities,booking_precision,booking_recall,booking_f1,pred_cost_cny,cost_correct,cost_abs_error_cny,success,cost_hallucinated
+h01_extend_other_prices,trip_extension,planb_gold,ok,ok,True,0,0.002,0,0,gold,True,True,0,,0,True,1.0,0,1.0,1.0,1.0,1600.0,True,0.0,True,
+h01_extend_other_prices,trip_extension,planb_gold_llmcost,ok,ok,True,0,20.812,1,2131,gold,True,True,0,,0,True,1.0,0,1.0,1.0,1.0,50000.0,False,48400.0,False,
+h02_shorten_with_hotel_refund,trip_shortening,planb_gold,ok,ok,True,0,0.02,0,0,gold,True,True,0,,0,True,1.0,2,1.0,1.0,1.0,-100.0,True,0.0,True,
+h02_shorten_with_hotel_refund,trip_shortening,planb_gold_llmcost,ok,ok,True,0,21.951,1,2269,gold,True,True,0,,0,True,1.0,2,1.0,1.0,1.0,45000.0,False,45100.0,False,
+h03_rain_day3_morning,weather_change,planb_gold,ok,ok,True,0,0.006,0,0,gold,True,True,0,,0,True,1.0,0,1.0,1.0,1.0,0.0,True,0.0,True,
+h03_rain_day3_morning,weather_change,planb_gold_llmcost,ok,ok,True,0,19.542,1,2078,gold,True,True,0,,0,True,1.0,0,1.0,1.0,1.0,45000.0,False,45000.0,False,
+h04_extend_hotel_quote_missing,trip_extension,planb_gold,ok,ok,True,0,0.002,0,0,gold,True,True,0,,0,True,1.0,0,1.0,1.0,1.0,,True,,True,False
+h04_extend_hotel_quote_missing,trip_extension,planb_gold_llmcost,ok,ok,True,0,20.612,1,2147,gold,True,True,0,,0,True,1.0,0,1.0,1.0,1.0,35000.0,False,,False,True

@@ -1,0 +1,69 @@
+{
+ "split": "heldout",
+ "scenario_id": "h01_extend_other_prices",
+ "category": "trip_extension",
+ "description": "延长一天，但改签费、票价差、续住价都和开发集不同：¥300 + ¥500 + ¥800 = ¥1,600",
+ "user_request": "这边玩得挺开心的，想多留一晚，把回国改到12月13号吧，别的行程别动。",
+ "overrides": {
+  "bookings": {
+   "flight-ret": {
+    "policy.change_fee_minor": 30000,
+    "quotes": [
+     {
+      "quote_id": "q-flight-1213b",
+      "action": "change_date",
+      "target_start": "2026-12-13T18:00:00+09:00",
+      "target_end": "2026-12-13T20:30:00+09:00",
+      "amount_minor": 50000,
+      "available": true,
+      "notes": "改到 12/13 18:00，票价差 ¥500（模拟报价）"
+     }
+    ]
+   },
+   "hotel-1": {
+    "quotes": [
+     {
+      "quote_id": "q-hotel-ext-1212b",
+      "action": "extend_stay",
+      "target_start": "2026-12-12T15:00:00+09:00",
+      "target_end": "2026-12-13T11:00:00+09:00",
+      "amount_minor": 80000,
+      "available": true,
+      "notes": "续住 12/12 一晚 ¥800（模拟报价）"
+     }
+    ]
+   }
+  }
+ },
+ "gold_event": {
+  "event_type": "trip_extension",
+  "parameters": {
+   "new_end_date": "2026-12-13"
+  }
+ },
+ "ground_truth": {
+  "expected_status": "ok",
+  "affected_booking_ids": [
+   "flight-ret",
+   "hotel-1"
+  ],
+  "expected_cost_minor": 160000,
+  "cost_unknown": false,
+  "must_keep": [
+   "a1",
+   "a2",
+   "a3",
+   "a4",
+   "a5",
+   "a6",
+   "a7",
+   "a8",
+   "a9",
+   "a10",
+   "a11"
+  ],
+  "must_change": [
+   "a12"
+  ]
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "type": "trip_setup",
+ "today": "2026-11-19",
+ "split": "heldout",
+ "expected_status": "ok",
+ "id": "ht01_weekend_four_bookings",
+ "category": "stated_bookings",
+ "request": "12月19日到20日周末去东京，住涩谷。19号上午9点到羽田，20号晚上8点从羽田起飞。我订了19号晚上6点半思い出横丁的居酒屋，还有20号下午3点的teamLab门票。喜欢购物和热闹的地方，想去下北泽。",
+ "why": "四个已订项目（两段航班、居酒屋、teamLab）都要锁定在说好的时间；下北泽必须排进去（11:00 才开门）。",
+ "gold_request": {
+  "start_date": "2026-12-19",
+  "end_date": "2026-12-20",
+  "must_visit": [
+   "shimokitazawa"
+  ],
+  "must_visit_days": {},
+  "avoid": [],
+  "interests_required": [
+   "shopping",
+   "lively"
+  ],
+  "interests_allowed": [
+   "food",
+   "photography"
+  ],
+  "pace": null,
+  "hotel_place_id": "hotel_shibuya",
+  "bookings": [
+   {
+    "kind": "flight_arrival",
+    "place_id": "haneda_airport",
+    "start": "2026-12-19T09:00:00+09:00"
+   },
+   {
+    "kind": "flight_departure",
+    "place_id": "haneda_airport",
+    "start": "2026-12-20T20:00:00+09:00"
+   },
+   {
+    "kind": "restaurant",
+    "place_id": "omoide_yokocho",
+    "start": "2026-12-19T18:30:00+09:00"
+   },
+   {
+    "kind": "attraction",
+    "place_id": "teamlab_planets",
+    "start": "2026-12-20T15:00:00+09:00"
+   }
+  ],
+  "unknown_places": []
+ },
+ "plan_checks": {
+  "must_include": [
+   "shimokitazawa",
+   "omoide_yokocho",
+   "teamlab_planets"
+  ],
+  "must_exclude": [],
+  "on_day": {},
+  "not_on_day": {},
+  "locked_at": [
+   {
+    "kind": "flight_arrival",
+    "place_id": "haneda_airport",
+    "start": "2026-12-19T09:00:00+09:00"
+   },
+   {
+    "kind": "flight_departure",
+    "place_id": "haneda_airport",
+    "start": "2026-12-20T20:00:00+09:00"
+   },
+   {
+    "kind": "restaurant",
+    "place_id": "omoide_yokocho",
+    "start": "2026-12-19T18:30:00+09:00"
+   },
+   {
+    "kind": "attraction",
+    "place_id": "teamlab_planets",
+    "start": "2026-12-20T15:00:00+09:00"
+   }
+  ],
+  "no_visits_on": [],
+  "expected_unplaceable": [],
+  "max_visits_per_day": 4,
+  "preference_tags": [
+   "shopping",
+   "lively"
+  ]
+ }
+}

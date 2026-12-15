@@ -146,3 +146,25 @@ def test_full_day_asks_with_options_instead_of_refusing():
             ids = {a.activity_id for a in p.proposed_trip.activities}
             assert {"e1", "e4", "e7", "e10"} <= ids  # bookings, flights and the must-visit stay
             agent.store.reject(p.proposal_id)
+
+
+def test_cross_check_keeps_the_users_restaurant_instead_of_a_landmark(setup):
+    # the model maps "浅草那家天妇罗店" to the temple 浅草寺; with the cross-check the temple is only the area
+    import json
+
+    from planb.edits import extract_edit
+    from planb.llm import LLMResponse
+
+    class FakeLLM:
+        is_mock = False
+
+        def chat(self, messages, max_tokens=0, mock=None):
+            return LLMResponse(text=json.dumps({"kind": "set_meal", "place_ids": ["senso_ji"], "day": "2026-12-11",
+                                                "meal": "dinner"}))
+
+    world, agent = setup
+    text = "11号晚饭想去浅草那家天妇罗店。"
+    plain, _ = extract_edit(text, "set_meal", agent.store.trip, world, FakeLLM())
+    checked, _ = extract_edit(text, "set_meal", agent.store.trip, world, FakeLLM(), cross_check=True)
+    assert plain.place_ids == ["senso_ji"]
+    assert checked.place_ids == [] and "天妇罗" in checked.restaurant_name

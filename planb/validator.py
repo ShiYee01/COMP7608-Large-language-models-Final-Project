@@ -1,4 +1,4 @@
-"""Deterministic constraint validator (PROJECT_CONTEXT.md §8).
+"""Deterministic constraint validator.
 
 The validator is the neutral judge used both inside PlanB and in the evaluation of
 the baselines. It never calls an LLM.

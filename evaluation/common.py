@@ -15,6 +15,7 @@ from planb.data import DATA, World, load_world  # noqa: E402
 from planb.models import Activity, Booking, DisruptionEvent, Trip  # noqa: E402
 
 SCENARIO_DIR = ROOT / "evaluation" / "scenarios"
+HELDOUT_DIR = ROOT / "evaluation" / "scenarios_heldout"  # written after the pilot runs, reviewed first
 
 
 @dataclass
@@ -63,7 +64,8 @@ def load_scenario(path: Path, world: World | None = None) -> Scenario:
 def load_scenarios(split: str | None = None, ids: list[str] | None = None) -> list[Scenario]:
     world = load_world()
     out = []
-    for p in sorted(SCENARIO_DIR.glob("*.json")):
+    folder = HELDOUT_DIR if split == "heldout" else SCENARIO_DIR
+    for p in sorted(folder.glob("*.json")):
         s = load_scenario(p, world)
         if split and s.raw.get("split") != split:
             continue

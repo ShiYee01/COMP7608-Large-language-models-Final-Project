@@ -1,0 +1,78 @@
+{
+ "type": "trip_setup",
+ "today": "2026-11-19",
+ "split": "heldout",
+ "expected_status": "ok",
+ "id": "ht02_two_closing_days",
+ "category": "closed_weekday",
+ "request": "12月21日到22日在东京，住新宿。一定要去吉卜力美术馆和东京国立博物馆，喜欢艺术。21号早上9点到羽田，22号晚上9点羽田起飞。",
+ "why": "12/21 是周一（东京国立博物馆休息），12/22 是周二（吉卜力休息）：吉卜力只能 21 号去，博物馆只能 22 号去。",
+ "gold_request": {
+  "start_date": "2026-12-21",
+  "end_date": "2026-12-22",
+  "must_visit": [
+   "ghibli_museum",
+   "tokyo_national_museum"
+  ],
+  "must_visit_days": {},
+  "avoid": [],
+  "interests_required": [
+   "art"
+  ],
+  "interests_allowed": [
+   "culture",
+   "quiet",
+   "anime",
+   "history"
+  ],
+  "pace": null,
+  "hotel_place_id": "hotel_shinjuku",
+  "bookings": [
+   {
+    "kind": "flight_arrival",
+    "place_id": "haneda_airport",
+    "start": "2026-12-21T09:00:00+09:00"
+   },
+   {
+    "kind": "flight_departure",
+    "place_id": "haneda_airport",
+    "start": "2026-12-22T21:00:00+09:00"
+   }
+  ],
+  "unknown_places": []
+ },
+ "plan_checks": {
+  "must_include": [
+   "ghibli_museum",
+   "tokyo_national_museum"
+  ],
+  "must_exclude": [],
+  "on_day": {},
+  "not_on_day": {
+   "ghibli_museum": [
+    "2026-12-22"
+   ],
+   "tokyo_national_museum": [
+    "2026-12-21"
+   ]
+  },
+  "locked_at": [
+   {
+    "kind": "flight_arrival",
+    "place_id": "haneda_airport",
+    "start": "2026-12-21T09:00:00+09:00"
+   },
+   {
+    "kind": "flight_departure",
+    "place_id": "haneda_airport",
+    "start": "2026-12-22T21:00:00+09:00"
+   }
+  ],
+  "no_visits_on": [],
+  "expected_unplaceable": [],
+  "max_visits_per_day": 4,
+  "preference_tags": [
+   "art"
+  ]
+ }
+}

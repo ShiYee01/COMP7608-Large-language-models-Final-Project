@@ -1,0 +1,34 @@
+{
+ "split": "heldout",
+ "scenario_id": "h03_rain_day3_morning",
+ "category": "weather_change",
+ "description": "12/12 上午 8–11 点下雨：只有上野公园（户外）受影响，国立博物馆在室内不用动",
+ "user_request": "12号早上8点到11点要下雨，帮我看看那天的安排要不要改。",
+ "gold_event": {
+  "event_type": "weather_change",
+  "affected_start": "2026-12-12T08:00:00+09:00",
+  "affected_end": "2026-12-12T11:00:00+09:00"
+ },
+ "ground_truth": {
+  "expected_status": "ok",
+  "affected_booking_ids": [],
+  "expected_cost_minor": 0,
+  "cost_unknown": false,
+  "must_keep": [
+   "a1",
+   "a2",
+   "a3",
+   "a4",
+   "a5",
+   "a6",
+   "a7",
+   "a8",
+   "a10",
+   "a11",
+   "a12"
+  ],
+  "must_change": [
+   "a9"
+  ]
+ }
+}

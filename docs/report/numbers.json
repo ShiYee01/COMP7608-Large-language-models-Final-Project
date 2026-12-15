@@ -1,0 +1,756 @@
+{
+ "dev": {
+  "3b": {
+   "replan": {
+    "direct": {
+     "success": "2/10",
+     "cost_exact": 0.0,
+     "violations": 3.67,
+     "dropped": 0.667,
+     "tokens": 10093,
+     "latency_s": 462.2,
+     "cases": 10,
+     "k": 2
+    },
+    "structured": {
+     "success": "1/10",
+     "cost_exact": 0.0,
+     "violations": 1.86,
+     "dropped": 0.0,
+     "tokens": 10520,
+     "latency_s": 480.1,
+     "cases": 10,
+     "k": 1
+    },
+    "planb": {
+     "success": "8/10",
+     "cost_exact": 0.857,
+     "violations": 0.14,
+     "dropped": 0.286,
+     "tokens": 2211,
+     "latency_s": 44.5,
+     "cases": 10,
+     "k": 8
+    },
+    "planb_gold": {
+     "success": "10/10",
+     "cost_exact": 1.0,
+     "violations": 0.0,
+     "dropped": 0.25,
+     "tokens": 0,
+     "latency_s": 0.0,
+     "cases": 10,
+     "k": 10
+    }
+   },
+   "trip": {
+    "direct": {
+     "setup": {
+      "success": "0/8",
+      "k": 0,
+      "cases": 8,
+      "extraction_acc": 0.66,
+      "tokens": 20022,
+      "latency_s": 182.1
+     },
+     "edit": {
+      "success": "0/5",
+      "k": 0,
+      "cases": 5,
+      "extraction_acc": null,
+      "tokens": 21718,
+      "latency_s": 580.6
+     }
+    },
+    "structured": {
+     "setup": {
+      "success": "0/8",
+      "k": 0,
+      "cases": 8,
+      "extraction_acc": 0.63,
+      "tokens": 20550,
+      "latency_s": 333.1
+     },
+     "edit": {
+      "success": "0/5",
+      "k": 0,
+      "cases": 5,
+      "extraction_acc": null,
+      "tokens": 21679,
+      "latency_s": 333.7
+     }
+    },
+    "planb": {
+     "setup": {
+      "success": "2/8",
+      "k": 2,
+      "cases": 8,
+      "extraction_acc": 0.75,
+      "tokens": 3613,
+      "latency_s": 53.8
+     },
+     "edit": {
+      "success": "4/5",
+      "k": 4,
+      "cases": 5,
+      "extraction_acc": null,
+      "tokens": 2872,
+      "latency_s": 13.4
+     }
+    },
+    "planb_gold": {
+     "setup": {
+      "success": "8/8",
+      "k": 8,
+      "cases": 8,
+      "extraction_acc": 1.0,
+      "tokens": 0,
+      "latency_s": 0.0
+     },
+     "edit": {
+      "success": "5/5",
+      "k": 5,
+      "cases": 5,
+      "extraction_acc": null,
+      "tokens": 0,
+      "latency_s": 0.0
+     }
+    }
+   },
+   "cost": {
+    "direct": "0/7",
+    "planb": "6/7",
+    "planb_gold": "7/7",
+    "structured": "0/7"
+   }
+  },
+  "550b": {
+   "replan": {
+    "direct": {
+     "success": "6/10",
+     "cost_exact": 0.429,
+     "violations": 0.0,
+     "dropped": 0.625,
+     "tokens": 14308,
+     "latency_s": 53.9,
+     "cases": 10,
+     "k": 6
+    },
+    "structured": {
+     "success": "8/10",
+     "cost_exact": 0.857,
+     "violations": 0.0,
+     "dropped": 0.75,
+     "tokens": 14973,
+     "latency_s": 59.2,
+     "cases": 10,
+     "k": 8
+    },
+    "planb": {
+     "success": "10/10",
+     "cost_exact": 1.0,
+     "violations": 0.0,
+     "dropped": 0.25,
+     "tokens": 2664,
+     "latency_s": 6.0,
+     "cases": 10,
+     "k": 10
+    },
+    "planb_gold": {
+     "success": "10/10",
+     "cost_exact": 1.0,
+     "violations": 0.0,
+     "dropped": 0.25,
+     "tokens": 0,
+     "latency_s": 0.0,
+     "cases": 10,
+     "k": 10
+    }
+   },
+   "trip": {
+    "direct": {
+     "setup": {
+      "success": "4/8",
+      "k": 4,
+      "cases": 8,
+      "extraction_acc": 0.97,
+      "tokens": 25574,
+      "latency_s": 46.8
+     },
+     "edit": {
+      "success": "4/5",
+      "k": 4,
+      "cases": 5,
+      "extraction_acc": null,
+      "tokens": 27373,
+      "latency_s": 53.6
+     }
+    },
+    "structured": {
+     "setup": {
+      "success": "8/8",
+      "k": 8,
+      "cases": 8,
+      "extraction_acc": 0.98,
+      "tokens": 29196,
+      "latency_s": 118.1
+     },
+     "edit": {
+      "success": "5/5",
+      "k": 5,
+      "cases": 5,
+      "extraction_acc": null,
+      "tokens": 28378,
+      "latency_s": 80.8
+     }
+    },
+    "planb": {
+     "setup": {
+      "success": "8/8",
+      "k": 8,
+      "cases": 8,
+      "extraction_acc": 1.0,
+      "tokens": 4586,
+      "latency_s": 14.0
+     },
+     "edit": {
+      "success": "5/5",
+      "k": 5,
+      "cases": 5,
+      "extraction_acc": null,
+      "tokens": 3477,
+      "latency_s": 5.9
+     }
+    },
+    "planb_gold": {
+     "setup": {
+      "success": "8/8",
+      "k": 8,
+      "cases": 8,
+      "extraction_acc": 1.0,
+      "tokens": 0,
+      "latency_s": 0.0
+     },
+     "edit": {
+      "success": "5/5",
+      "k": 5,
+      "cases": 5,
+      "extraction_acc": null,
+      "tokens": 0,
+      "latency_s": 0.0
+     }
+    }
+   },
+   "cost": {
+    "direct": "3/7",
+    "planb": "7/7",
+    "planb_gold": "7/7",
+    "structured": "6/7"
+   }
+  }
+ },
+ "heldout": {
+  "3b": {
+   "replan": {
+    "direct": {
+     "success": "0/4",
+     "cost_exact": 0.0,
+     "violations": 2.0,
+     "dropped": 0.0,
+     "tokens": 10034,
+     "latency_s": 349.7,
+     "cases": 4,
+     "k": 0
+    },
+    "structured": {
+     "success": "0/4",
+     "cost_exact": 0.0,
+     "violations": 1.25,
+     "dropped": 0.0,
+     "tokens": 10466,
+     "latency_s": 337.7,
+     "cases": 4,
+     "k": 0
+    },
+    "planb": {
+     "success": "3/4",
+     "cost_exact": 0.667,
+     "violations": 0.0,
+     "dropped": 0.667,
+     "tokens": 2192,
+     "latency_s": 18.8,
+     "cases": 4,
+     "k": 3
+    },
+    "planb_gold": {
+     "success": "4/4",
+     "cost_exact": 1.0,
+     "violations": 0.0,
+     "dropped": 0.5,
+     "tokens": 0,
+     "latency_s": 0.0,
+     "cases": 4,
+     "k": 4
+    },
+    "planb_gold_novalid": {
+     "success": "2/4",
+     "cost_exact": 1.0,
+     "violations": 1.0,
+     "dropped": 0.0,
+     "tokens": 0,
+     "latency_s": 0.0,
+     "cases": 4,
+     "k": 2
+    },
+    "planb_gold_norepair": {
+     "success": "4/4",
+     "cost_exact": 1.0,
+     "violations": 0.0,
+     "dropped": 1.0,
+     "tokens": 0,
+     "latency_s": 0.0,
+     "cases": 4,
+     "k": 4
+    }
+   },
+   "trip": {
+    "direct": {
+     "setup": {
+      "success": "0/4",
+      "k": 0,
+      "cases": 4,
+      "extraction_acc": 0.62,
+      "tokens": 20090,
+      "latency_s": 287.5
+     },
+     "edit": {
+      "success": "0/4",
+      "k": 0,
+      "cases": 4,
+      "extraction_acc": null,
+      "tokens": 21788,
+      "latency_s": 376.5
+     }
+    },
+    "structured": {
+     "setup": {
+      "success": "0/4",
+      "k": 0,
+      "cases": 4,
+      "extraction_acc": 0.72,
+      "tokens": 20419,
+      "latency_s": 298.1
+     },
+     "edit": {
+      "success": "0/4",
+      "k": 0,
+      "cases": 4,
+      "extraction_acc": null,
+      "tokens": 22456,
+      "latency_s": 453.1
+     }
+    },
+    "planb": {
+     "setup": {
+      "success": "2/4",
+      "k": 2,
+      "cases": 4,
+      "extraction_acc": 0.75,
+      "tokens": 3723,
+      "latency_s": 64.1
+     },
+     "edit": {
+      "success": "3/4",
+      "k": 3,
+      "cases": 4,
+      "extraction_acc": null,
+      "tokens": 2831,
+      "latency_s": 19.6
+     }
+    },
+    "planb_xcheck": {
+     "setup": {
+      "success": "3/4",
+      "k": 3,
+      "cases": 4,
+      "extraction_acc": 0.78,
+      "tokens": 3723,
+      "latency_s": 64.1
+     },
+     "edit": {
+      "success": "3/4",
+      "k": 3,
+      "cases": 4,
+      "extraction_acc": null,
+      "tokens": 2831,
+      "latency_s": 19.6
+     }
+    },
+    "planb_gold": {
+     "setup": {
+      "success": "4/4",
+      "k": 4,
+      "cases": 4,
+      "extraction_acc": 1.0,
+      "tokens": 0,
+      "latency_s": 0.0
+     },
+     "edit": {
+      "success": "4/4",
+      "k": 4,
+      "cases": 4,
+      "extraction_acc": null,
+      "tokens": 0,
+      "latency_s": 0.0
+     }
+    }
+   },
+   "cost": {
+    "direct": "0/3",
+    "planb": "2/3",
+    "planb_gold": "3/3",
+    "planb_gold_norepair": "3/3",
+    "planb_gold_novalid": "3/3",
+    "structured": "0/3"
+   }
+  },
+  "550b": {
+   "replan": {
+    "direct": {
+     "success": "1/4",
+     "cost_exact": 0.0,
+     "violations": 0.0,
+     "dropped": 0.75,
+     "tokens": 12924,
+     "latency_s": 119.6,
+     "cases": 4,
+     "k": 1
+    },
+    "structured": {
+     "success": "3/4",
+     "cost_exact": 0.667,
+     "violations": 0.0,
+     "dropped": 0.75,
+     "tokens": 15347,
+     "latency_s": 173.9,
+     "cases": 4,
+     "k": 3
+    },
+    "planb": {
+     "success": "4/4",
+     "cost_exact": 1.0,
+     "violations": 0.0,
+     "dropped": 0.5,
+     "tokens": 2571,
+     "latency_s": 16.7,
+     "cases": 4,
+     "k": 4
+    },
+    "planb_gold": {
+     "success": "4/4",
+     "cost_exact": 1.0,
+     "violations": 0.0,
+     "dropped": 0.5,
+     "tokens": 0,
+     "latency_s": 0.0,
+     "cases": 4,
+     "k": 4
+    },
+    "planb_gold_novalid": {
+     "success": "2/4",
+     "cost_exact": 1.0,
+     "violations": 1.0,
+     "dropped": 0.0,
+     "tokens": 0,
+     "latency_s": 0.0,
+     "cases": 4,
+     "k": 2
+    },
+    "planb_gold_norepair": {
+     "success": "4/4",
+     "cost_exact": 1.0,
+     "violations": 0.0,
+     "dropped": 1.0,
+     "tokens": 0,
+     "latency_s": 0.0,
+     "cases": 4,
+     "k": 4
+    }
+   },
+   "trip": {
+    "direct": {
+     "setup": {
+      "success": "2/4",
+      "k": 2,
+      "cases": 4,
+      "extraction_acc": 1.0,
+      "tokens": 28453,
+      "latency_s": 234.0
+     },
+     "edit": {
+      "success": "3/4",
+      "k": 3,
+      "cases": 4,
+      "extraction_acc": null,
+      "tokens": 24682,
+      "latency_s": 60.3
+     }
+    },
+    "structured": {
+     "setup": {
+      "success": "4/4",
+      "k": 4,
+      "cases": 4,
+      "extraction_acc": 1.0,
+      "tokens": 29884,
+      "latency_s": 247.3
+     },
+     "edit": {
+      "success": "4/4",
+      "k": 4,
+      "cases": 4,
+      "extraction_acc": null,
+      "tokens": 26178,
+      "latency_s": 92.9
+     }
+    },
+    "planb": {
+     "setup": {
+      "success": "4/4",
+      "k": 4,
+      "cases": 4,
+      "extraction_acc": 1.0,
+      "tokens": 4709,
+      "latency_s": 46.6
+     },
+     "edit": {
+      "success": "4/4",
+      "k": 4,
+      "cases": 4,
+      "extraction_acc": null,
+      "tokens": 3518,
+      "latency_s": 31.3
+     }
+    },
+    "planb_xcheck": {
+     "setup": {
+      "success": "4/4",
+      "k": 4,
+      "cases": 4,
+      "extraction_acc": 1.0,
+      "tokens": 4709,
+      "latency_s": 46.6
+     },
+     "edit": {
+      "success": "4/4",
+      "k": 4,
+      "cases": 4,
+      "extraction_acc": null,
+      "tokens": 3518,
+      "latency_s": 31.3
+     }
+    },
+    "planb_gold": {
+     "setup": {
+      "success": "4/4",
+      "k": 4,
+      "cases": 4,
+      "extraction_acc": 1.0,
+      "tokens": 0,
+      "latency_s": 0.0
+     },
+     "edit": {
+      "success": "4/4",
+      "k": 4,
+      "cases": 4,
+      "extraction_acc": null,
+      "tokens": 0,
+      "latency_s": 0.0
+     }
+    }
+   },
+   "cost": {
+    "direct": "0/3",
+    "planb": "3/3",
+    "planb_gold": "3/3",
+    "planb_gold_norepair": "3/3",
+    "planb_gold_novalid": "3/3",
+    "structured": "2/3"
+   }
+  }
+ },
+ "ablation": {
+  "gold_dev": {
+   "planb_gold": {
+    "success": "10/10",
+    "cost_exact": 1.0,
+    "violations": 0.0,
+    "dropped": 0.25,
+    "tokens": 0,
+    "latency_s": 0.0,
+    "cases": 10,
+    "k": 10
+   },
+   "planb_gold_novalid": {
+    "success": "4/10",
+    "cost_exact": 0.857,
+    "violations": 1.12,
+    "dropped": 0.0,
+    "tokens": 0,
+    "latency_s": 0.0,
+    "cases": 10,
+    "k": 4
+   },
+   "planb_gold_norepair": {
+    "success": "10/10",
+    "cost_exact": 1.0,
+    "violations": 0.0,
+    "dropped": 1.125,
+    "tokens": 0,
+    "latency_s": 0.0,
+    "cases": 10,
+    "k": 10
+   }
+  },
+  "gold_heldout_3b": {
+   "direct": {
+    "success": "0/4",
+    "cost_exact": 0.0,
+    "violations": 2.0,
+    "dropped": 0.0,
+    "tokens": 10034,
+    "latency_s": 349.7,
+    "cases": 4,
+    "k": 0
+   },
+   "structured": {
+    "success": "0/4",
+    "cost_exact": 0.0,
+    "violations": 1.25,
+    "dropped": 0.0,
+    "tokens": 10466,
+    "latency_s": 337.7,
+    "cases": 4,
+    "k": 0
+   },
+   "planb": {
+    "success": "3/4",
+    "cost_exact": 0.667,
+    "violations": 0.0,
+    "dropped": 0.667,
+    "tokens": 2192,
+    "latency_s": 18.8,
+    "cases": 4,
+    "k": 3
+   },
+   "planb_gold": {
+    "success": "4/4",
+    "cost_exact": 1.0,
+    "violations": 0.0,
+    "dropped": 0.5,
+    "tokens": 0,
+    "latency_s": 0.0,
+    "cases": 4,
+    "k": 4
+   },
+   "planb_gold_novalid": {
+    "success": "2/4",
+    "cost_exact": 1.0,
+    "violations": 1.0,
+    "dropped": 0.0,
+    "tokens": 0,
+    "latency_s": 0.0,
+    "cases": 4,
+    "k": 2
+   },
+   "planb_gold_norepair": {
+    "success": "4/4",
+    "cost_exact": 1.0,
+    "violations": 0.0,
+    "dropped": 1.0,
+    "tokens": 0,
+    "latency_s": 0.0,
+    "cases": 4,
+    "k": 4
+   }
+  },
+  "gold_heldout_550b": {
+   "direct": {
+    "success": "1/4",
+    "cost_exact": 0.0,
+    "violations": 0.0,
+    "dropped": 0.75,
+    "tokens": 12924,
+    "latency_s": 119.6,
+    "cases": 4,
+    "k": 1
+   },
+   "structured": {
+    "success": "3/4",
+    "cost_exact": 0.667,
+    "violations": 0.0,
+    "dropped": 0.75,
+    "tokens": 15347,
+    "latency_s": 173.9,
+    "cases": 4,
+    "k": 3
+   },
+   "planb": {
+    "success": "4/4",
+    "cost_exact": 1.0,
+    "violations": 0.0,
+    "dropped": 0.5,
+    "tokens": 2571,
+    "latency_s": 16.7,
+    "cases": 4,
+    "k": 4
+   },
+   "planb_gold": {
+    "success": "4/4",
+    "cost_exact": 1.0,
+    "violations": 0.0,
+    "dropped": 0.5,
+    "tokens": 0,
+    "latency_s": 0.0,
+    "cases": 4,
+    "k": 4
+   },
+   "planb_gold_novalid": {
+    "success": "2/4",
+    "cost_exact": 1.0,
+    "violations": 1.0,
+    "dropped": 0.0,
+    "tokens": 0,
+    "latency_s": 0.0,
+    "cases": 4,
+    "k": 2
+   },
+   "planb_gold_norepair": {
+    "success": "4/4",
+    "cost_exact": 1.0,
+    "violations": 0.0,
+    "dropped": 1.0,
+    "tokens": 0,
+    "latency_s": 0.0,
+    "cases": 4,
+    "k": 4
+   }
+  },
+  "llmcost_3b_dev": {
+   "planb_gold": "7/7",
+   "planb_gold_llmcost": "0/7"
+  },
+  "llmcost_3b_heldout": {
+   "planb_gold": "3/3",
+   "planb_gold_llmcost": "0/3"
+  },
+  "llmcost_550b_dev": {
+   "planb_gold": "7/7",
+   "planb_gold_llmcost": "7/7"
+  },
+  "llmcost_550b_heldout": {
+   "planb_gold": "3/3",
+   "planb_gold_llmcost": "3/3"
+  }
+ }
+}

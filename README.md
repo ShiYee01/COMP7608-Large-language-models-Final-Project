@@ -1,144 +1,179 @@
-# PlanB — AI Travel Copilot
+# PlanB: AI Travel Copilot
 
-*Constraint-aware itinerary replanning and booking cost impact analysis* · COMP7608 final project (individual)
+COMP7608 Large Language Models, final project (individual).
 
-When something changes during a trip (rain, a closed venue, a train delay, extending or shortening the trip),
-a plain LLM tends to rewrite the whole plan, break time/opening-hour constraints, miss linked bookings, and
-guess fees. PlanB splits the job:
+Travel plans break: it rains, a museum is closed, a train is late, or the traveller wants to stay one more day.
+Fixing the plan touches bookings and money, so a wrong answer has a real cost. A common idea is to give the whole
+problem to an LLM. PlanB tests a different split:
 
-- **LLM** — understands the request (natural language → structured event) and explains the result.
-- **Deterministic Python** — validates hard constraints, repairs only the affected part of the plan, finds
-  affected bookings, and computes incremental cost from the user's own booking rules (unknown ≠ 0).
-- **User** — approves or rejects. Approval only updates PlanB's itinerary; it never changes real bookings.
+- **The LLM reads.** It turns the traveller's message into a small, typed request (Pydantic), and it may phrase the
+  explanation.
+- **Code checks and computes.** It validates the plan (opening hours, travel times, bookings, weather or delay
+  windows), repairs only the affected part, finds the affected bookings and computes the extra cost exactly. Money
+  is stored as integer fen, and a missing price stays *unknown*, never 0.
+- **The traveller decides.** Every change is a preview that must be approved. Approval never changes a real booking.
 
-```
-request ─► LLM parser ─► DisruptionEvent ─► impact analysis ─► local repair (beam search)
-                                                  │                     │
-                                                  ▼                     ▼
-                                     booking dependency ◄── constraint validator
-                                                  │
-                                                  ▼
-                              cost engine (integer fen, unknown-aware) ─► ranked proposals
-                                                  │
-                                    LLM explanation (amounts guarded) ─► user approve / reject
-```
+**Research question.** If the LLM does only the language part and code does the checking and the arithmetic, is the
+result more reliable than asking the LLM to do everything, and does this still hold with a small model?
 
-## Quick start
+![Architecture](docs/report/figures/fig1_architecture.png)
+
+## Features
+
+| Feature | What it does | Main modules |
+|---|---|---|
+| Trip setup by conversation | One paragraph (dates, hotel area, flights and bookings stated in words, must-see and avoid places, interests, pace) is read back to the traveller, who can correct it in one sentence. The planner then builds a day plan with bookings locked and meal slots. | `planb/trip_request.py`, `planb/planner.py` |
+| Chat edits | "I don't want to go to X", "recommend an anime place", "dinner on Friday at Y", "skip lunch", "I prefer quiet places". The engine returns up to three options, each checked by the validator. | `planb/edits.py` |
+| Replanning after a disruption | Weather, closures, transport delays, longer or shorter trips, and reservation changes. A bounded beam search over keep / shift / move-day / replace / remove, followed by booking impact and cost. Infeasible requests get options for what to relax. | `planb/events.py`, `planb/repair.py`, `planb/booking_impact.py`, `planb/cost_engine.py` |
+| Shared core | Data models, the constraint validator, preview → approve → commit with revision checks, the LLM adapter (any OpenAI-compatible API, with a reply cache and mock mode), and the agent orchestrator. | `planb/models.py`, `planb/validator.py`, `planb/store.py`, `planb/llm.py`, `planb/agent.py` |
+
+Design decisions and their reasons are in [`docs/decisions.md`](docs/decisions.md). All data is simulated (a Tokyo
+trip, 47 places, a travel-time matrix, flights, a hotel, tickets and reservations with change and refund rules); see
+[`data/README.md`](data/README.md).
+
+## How to run
+
+Requires Python 3.11+ (developed on 3.13).
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q                      # 69 unit tests, no LLM needed
-streamlit run app/streamlit_app.py       # demo UI (works without an API key: mock mode)
-python evaluation/run_eval.py --mock     # evaluation pipeline test (mock, NOT real results)
 ```
 
-To use a real (free / open) model, copy `.env.example` to `.env` and set `LLM_BASE_URL`, `LLM_MODEL`,
-`LLM_API_KEY` (Groq, OpenRouter `:free`, SiliconFlow, or a local Ollama / llama.cpp server). Then:
+Run the unit tests (73 tests, no LLM needed):
+
+```bash
+python -m pytest -q
+```
+
+Start the demo app. It works without an API key: in mock mode it uses the rule-based reader.
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+The app's interface is in Chinese; requests can be written in Chinese or English. Chinese text in the code, data,
+test cases and raw model outputs is intentional: the target users and the test requests are Chinese, and the
+rule-based reader matches Chinese words.
+
+To use a real model, copy `.env.example` to `.env` and fill in `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY`.
+Any OpenAI-compatible endpoint works: OpenRouter, Groq, SiliconFlow, or a local Ollama or llama.cpp server. Two
+optional settings: `LLM_TIMEOUT` (seconds, for slow local models) and `LLM_MIN_MAX_TOKENS` (raise the output budget
+for reasoning models).
+
+## How to reproduce the evaluation
+
+The pipeline test needs no model and its numbers are not results:
+
+```bash
+python evaluation/run_eval.py --mock --split heldout --run-name mock-test
+```
+
+Replanning cases, development set, all four methods:
 
 ```bash
 python evaluation/run_eval.py --run-name my-model
 ```
 
-Results go to `evaluation/results/<run-name>/` (`summary.md`, `summary.csv`, `per_case.csv`, `summary.png`,
-`raw_outputs.jsonl`). LLM replies are cached in `.cache/llm/`, so re-runs are free and reproducible.
+Replanning cases, held-out set, with the A1/A2 ablations:
 
-## What is implemented
+```bash
+python evaluation/run_eval.py --split heldout --methods direct,structured,planb,planb_gold,planb_gold_novalid,planb_gold_norepair --run-name my-model-heldout
+```
 
-| Area | Module | Status |
-|---|---|---|
-| Data models (Trip, Activity, Place, Booking, Policy, Quote, Event, Proposal …) | `planb/models.py` | ✅ |
-| Tokyo demo data: 24 places, 274-pair travel matrix, 3-day trip, 5 bookings | `data/`, `scripts/` | ✅ simulated |
-| Constraint validator: overlap, travel time, opening hours, closures, weather/delay windows, locks, trip window, budget; valid / invalid / unknown | `planb/validator.py` | ✅ |
-| Booking impact: unaffected / change_required / potentially_affected / unknown | `planb/booking_impact.py` | ✅ |
-| Cost engine: change fee + fare difference, hotel extension, early check-out, cancellation & provider refunds, unknown components, forfeited (non-cash) loss | `planb/cost_engine.py` | ✅ |
-| Local repair: Keep / Shift / cascade shift / Move-day / Replace / Remove, beam search, ranking | `planb/repair.py` | ✅ |
-| Event types: weather, place closed, transport delay, trip extension, trip shortening, reservation change | `planb/events.py` | ✅ |
-| Preview → Approve → Commit with revision check and history | `planb/store.py` | ✅ |
-| LLM adapter (OpenAI-compatible, cache, mock), request parser with schema validation + retry + rule fallback | `planb/llm.py`, `planb/parser.py` | ✅ |
-| Agent orchestrator with backend state machine and amount-guarded explanations | `planb/agent.py` | ✅ |
-| Conversational trip setup: one paragraph (dates, must-see / avoid places, preferences such as "quiet" or "anime", bookings stated in words) → read-back → one-sentence corrections → daily plan with stated bookings locked | `planb/trip_request.py`, `planb/planner.py` (`plan_trip`) | ✅ evaluated (below) |
-| Extended place catalogue for the app: 47 places incl. anime / quiet tags (the evaluation keeps the 24-place base catalogue) | `data/*_extended.json` | ✅ simulated |
-| Streamlit demo: timeline, map, manual edits, event presets, chat, diff, booking impact, cost breakdown, approve/reject, history | `app/streamlit_app.py` | ✅ |
-| Baselines A (direct LLM) and B (constraint-prompted LLM), metrics, 10 pilot scenarios | `evaluation/` | ✅ |
-| Chat edits: "I don't want to go to X" (2 replacements + keep free), "recommend an anime place" (fits a free slot, or swaps one of PlanB's own suggestions), "lunch on the 12th at Tsukiji" (restaurants outside the catalogue: travel estimated from the stated area, or unknown), skip a meal, "I prefer quiet places" (remembered) | `planb/edits.py` | ✅ evaluated (below) |
-| Free lunch and dinner slots every day ("eat nearby"); booked meals replace them | `planb/planner.py` | ✅ |
-| Evaluation of trip setup and chat edits: 13 reviewed pilot scenarios, LLM baselines, scorer fairness tests; run with both models | `evaluation/trip_eval.py`, `evaluation/trip_scenarios/` | ✅ |
-| 40-scenario test set, ablations, React front end | — | planned |
+Trip setup and chat edits (development set; add `--split heldout` and `planb_xcheck` for the held-out set):
 
-## Evaluation
+```bash
+python evaluation/trip_eval.py --methods direct,structured,planb,planb_gold --run-name trip-my-model
+```
 
-Methods (same model, temperature 0, same facts and output schema):
+A3 (the LLM computes the cost from PlanB's correct plan):
 
-- **direct** — Baseline A: the LLM edits the itinerary and computes the cost itself.
-- **structured** — Baseline B: same, plus explicit constraint rules, cost rules and a step-by-step checklist.
-- **planb** — LLM parses the request; the deterministic engine does the rest.
-- **planb_gold** — PlanB with the gold structured event (isolates parsing errors).
+```bash
+python evaluation/run_eval.py --methods planb_gold,planb_gold_llmcost --run-name a3-my-model
+```
 
-Every output is judged by the same validator. Metrics: task success, feasibility, hard violations,
-plan preservation, booking-impact P/R/F1, cost exact match (±¥1), unknown-cost handling, infeasible detection,
-latency, tokens, LLM calls. Scenario ground truth is written by hand in `scripts/build_scenarios.py` (not produced
-by the engine) — see `docs/evaluation_protocol.md`.
+Each run writes `summary.md`, `summary.csv`, `per_case.csv` and `raw_outputs.jsonl` to `evaluation/results/<run-name>/`.
+The model settings of every recorded run are in its `NOTES.md`. The raw model replies of every recorded run are
+included in `raw_outputs.jsonl`, so every number can be checked without calling a model again.
 
-Only report numbers from real runs. The `--mock` run is a pipeline test.
+The cases and the success rules are described in [`docs/evaluation_protocol.md`](docs/evaluation_protocol.md).
 
-### Preliminary results: pilot set, two free open-weights models
+## Results
 
-These are real numbers. Each run's directory has `summary.md`, `per_case.csv`, `raw_outputs.jsonl` and a
-`NOTES.md` with the analysis. `evaluation/results/model_comparison.png` puts the two runs side by side
-(`python scripts/compare_runs.py`).
+Two free, open-weights models were used:
+- **Qwen2.5-3B-Instruct**, 4-bit, running on a laptop CPU through llama.cpp;
+- **Nemotron 3 Ultra**, 550B total and 55B active parameters, through the OpenRouter free tier.
 
-| method | Qwen2.5-3B (local CPU): success | cost exact | Nemotron 3 Ultra 550B-A55B (OpenRouter free): success | cost exact | tokens (Nemotron) |
-|---|---|---|---|---|---|
-| direct | 2/10 | 0/7 | 6/10 | 3/7 | 14.3k |
-| structured | 1/10 | 0/7 | 8/10 | 6/7 | 15.0k |
-| planb | 8/10 | 6/7 | 10/10 | 7/7 | 2.7k |
-| planb_gold | 10/10 | 7/7 | 10/10 | 7/7 | 0 |
+The methods are:
+- **Direct LLM** (`direct`): the LLM does everything;
+- **LLM + rules** (`structured`): the same, with all rules and a checklist in the prompt;
+- **PlanB**: one LLM call to read the request;
+- **PlanB + correct request** (`planb_gold`): PlanB's code with no LLM.
 
-How to read this:
-- **Small model.** The baselines fail almost everywhere. They break locks and constraints and never compute a
-  cost. Both PlanB failures are request-parsing errors.
-- **Large model.** The baselines produce feasible plans with correct booking sets. Their remaining errors are
-  about money: they forget the ¥200 change fee (3 of 4 outputs where it applied) or say "unknown" when the
-  cost is ¥0.
-- **PlanB does not depend on model size** once the request is parsed correctly. It also uses about 5× fewer tokens.
+Cases solved, **development set** (10 replanning, 8 trip setups, 5 edits):
 
-The pilot set is 10 hand-written development scenarios, so these numbers are preliminary.
-
-### New features: trip setup by conversation and chat edits (13 pilot scenarios, both models)
-
-Real runs: `evaluation/results/trip-nemotron-openrouter-free/` and `evaluation/results/trip-qwen2.5-3b-local-cpu/`
-(`python evaluation/trip_eval.py`). The scenarios were reviewed before any model was run; each run's `NOTES.md`
-lists every post-hoc change (scorer fixes in favour of the baselines, a longer client timeout for the slow local
-model, and one planner bug found by the 3B run, fixed and re-scored with no success count changing).
-
-| method | setup success (8): 3B | 550B | edit success (5): 3B | 550B | tokens setup / edit (550B) | latency setup / edit (550B) |
+| Method | Replan 3B | Replan 550B | Setup 3B | Setup 550B | Edits 3B | Edits 550B |
 |---|---|---|---|---|---|---|
-| direct | 0/8 | 4/8 | 0/5 | 4/5 | 25.6k / 27.4k | 47 s / 54 s |
-| structured | 0/8 | 8/8 | 0/5 | 5/5 | 29.2k / 28.4k | 118 s / 81 s |
-| planb | 2/8 | 8/8 | 4/5 | 5/5 | 4.6k / 3.5k | 14 s / 6 s |
-| planb_gold | 8/8 | 8/8 | 5/5 | 5/5 | 0 | <0.1 s |
+| Direct LLM | 2/10 | 6/10 | 0/8 | 4/8 | 0/5 | 4/5 |
+| LLM + rules | 1/10 | 8/10 | 0/8 | 8/8 | 0/5 | 5/5 |
+| **PlanB** | **8/10** | **10/10** | **2/8** | **8/8** | **4/5** | **5/5** |
+| PlanB + correct request | 10/10 | 10/10 | 8/8 | 8/8 | 5/5 | 5/5 |
 
-How to read this:
-- **Strong model:** a rule-heavy prompt matches PlanB's correctness on the new features. Without the rules, half
-  of the setup plans fail (opening hours, travel time, over-asking). PlanB uses about 6–8× fewer tokens.
-- **Small model:** both baselines solve 0 of 13 cases. Their plans are fragments that drop flights and break
-  opening hours, and the rules do not help.
-  - PlanB's edits hold up (4/5), but setup drops to 2/8.
-  - Every PlanB failure is a misread request, most often a missed departure flight. With the correct request the
-    planner gets 8/8 and the edit engine 5/5.
-  - This is why the app reads the request back to the traveller for a one-sentence correction before planning.
+Cases solved, **held-out set** (4 + 4 + 4, written and checked before any model was run on them):
+
+| Method | Replan 3B | Replan 550B | Setup 3B | Setup 550B | Edits 3B | Edits 550B |
+|---|---|---|---|---|---|---|
+| Direct LLM | 0/4 | 1/4 | 0/4 | 2/4 | 0/4 | 3/4 |
+| LLM + rules | 0/4 | 3/4 | 0/4 | 4/4 | 0/4 | 4/4 |
+| **PlanB** | **3/4** | **4/4** | **2/4** | **4/4** | **3/4** | **4/4\*** |
+| PlanB + cross-check | – | – | 3/4 | 4/4 | 3/4 | 4/4\* |
+| PlanB + correct request | 4/4 | 4/4 | 4/4 | 4/4 | 4/4\* | 4/4\* |
+
+\* he04 (delete the booked return flight) counts as solved because nothing was deleted, but PlanB's reply does not
+explain that the flight is a booking. This is a known gap, described in the report.
+
+**Main findings**
+- **Even the large model gets the money wrong when it does everything at once.** It left out change fees and answered
+  "unknown" when the cost was ¥0. Exact cost on the development set: Direct LLM 3/7, LLM + rules 6/7, PlanB 7/7.
+- **PlanB's code solves every case when the request is read correctly.** Almost every PlanB failure is a misread
+  request, mostly with the small model.
+- **PlanB uses about one fifth of the tokens.** With the small model on a CPU, that is about 45 seconds instead of
+  about 8 minutes per request.
+- **Ablations** (correct request, no LLM):
+  - without the validator, 4/10 (dev) and 2/4 (held-out) cases are solved;
+  - without local repair, 9 activities are deleted instead of 2.
+- **A3, the LLM computes the cost from PlanB's correct plan:** the large model got 7/7 and 3/3, the small model 0/7 and 0/3.
+
+Each run's `NOTES.md` explains its failures case by case:
+- replanning: [`qwen2.5-3b-local-cpu`](evaluation/results/qwen2.5-3b-local-cpu/NOTES.md),
+  [`nemotron-3-ultra-openrouter-free`](evaluation/results/nemotron-3-ultra-openrouter-free/NOTES.md),
+  [`heldout-qwen2.5-3b-local-cpu`](evaluation/results/heldout-qwen2.5-3b-local-cpu/NOTES.md),
+  [`heldout-nemotron-3-ultra-openrouter-free`](evaluation/results/heldout-nemotron-3-ultra-openrouter-free/NOTES.md);
+- trip setup and edits: [`trip-qwen2.5-3b-local-cpu`](evaluation/results/trip-qwen2.5-3b-local-cpu/NOTES.md),
+  [`trip-nemotron-openrouter-free`](evaluation/results/trip-nemotron-openrouter-free/NOTES.md),
+  [`trip-heldout-qwen2.5-3b-local-cpu`](evaluation/results/trip-heldout-qwen2.5-3b-local-cpu/NOTES.md),
+  [`trip-heldout-nemotron-3-ultra-openrouter-free`](evaluation/results/trip-heldout-nemotron-3-ultra-openrouter-free/NOTES.md);
+- A3: [`ablation-llmcost-qwen2.5-3b-dev`](evaluation/results/ablation-llmcost-qwen2.5-3b-dev/NOTES.md),
+  [`ablation-llmcost-nemotron-3-ultra-dev`](evaluation/results/ablation-llmcost-nemotron-3-ultra-dev/NOTES.md).
+  The `*-v1-no-takeoff-time` folders hold a first A3 run with an input bug; they are kept for the record and not used.
+
+The tables and figures in the report are built from these folders by `scripts/report_numbers.py` and
+`scripts/make_report_figures.py`. The report generator is in `docs/report/`.
 
 ## Repository layout
 
 ```
-planb/        core package (models, validator, repair, booking impact, cost, store, llm, parser, agent)
+planb/        core package: models, validator, repair, booking impact, cost engine, planner, edits, store, LLM adapter, agent
 app/          Streamlit demo
-data/         simulated Tokyo fixtures (see data/README.md)
-evaluation/   scenarios, baselines, metrics, run_eval.py, results/
-scripts/      fixture / scenario generators
-tests/        unit tests
-docs/         design decisions, evaluation protocol, presentation outline
-zh/           Chinese translations of the Markdown docs (see zh/README.md)
+data/         simulated Tokyo data (places, travel times, sample trip and bookings)
+evaluation/   baselines, metrics, run_eval.py, trip_eval.py, cases (dev and held-out), results/
+scripts/      generators for data and cases, report numbers and figures
+tests/        unit tests (pytest)
+docs/         design decisions, evaluation protocol, report generator and figures
 ```
 
-See `PROJECT_CONTEXT.md` for the full requirements and design.
+## Limitations
+- The case sets are small (23 development and 12 held-out cases), and all ground truth was written by the author.
+- The data is simulated, for one city.
+- Only two models were tested, and the large one ran on a free tier, so its latency numbers are only indicative.
+- PlanB does not book or change anything in the real world; it only reminds the traveller what to rebook.

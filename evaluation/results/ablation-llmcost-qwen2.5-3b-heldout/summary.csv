@@ -1,0 +1,3 @@
+method,cases,task_success,json_valid,status_accuracy,feasibility_rate(ok cases),avg_hard_violations,plan_preservation,avg_dropped_activities,booking_f1,cost_exact_match(known),unknown_cost_handled,infeasible_detected,unsafe_plan_refused,avg_latency_s,avg_tokens,avg_llm_calls
+planb_gold,4,1.0,1.0,1.0,1.0,0.0,1.0,0.5,1.0,1.0,1.0,,,0.0075,0.0,0.0
+planb_gold_llmcost,4,0.0,1.0,1.0,1.0,0.0,1.0,0.5,1.0,0.0,0.0,,,20.72925,2156.25,1.0

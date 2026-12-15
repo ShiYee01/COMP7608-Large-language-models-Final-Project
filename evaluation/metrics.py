@@ -1,4 +1,4 @@
-"""Metrics (PROJECT_CONTEXT.md §14.4). The same deterministic validator judges every method."""
+"""Metrics. The same deterministic validator judges every method."""
 from __future__ import annotations
 
 from common import MethodOutput, Scenario
@@ -57,6 +57,11 @@ def score_case(s: Scenario, out: MethodOutput) -> dict:
 
     keep = gt["must_keep"]
     row["preservation"] = round(sum(_kept(out.trip, s.trip, a, s.world) for a in keep) / len(keep), 3) if keep else 1.0
+    # descriptive (added with the ablations): traveller activities deleted instead of moved or replaced.
+    # Deleting is sometimes right (a shortened trip), so this is reported, not part of "success".
+    out_ids = {a.activity_id for a in out.trip.activities}
+    row["dropped_activities"] = sum(1 for a in s.trip.activities
+                                    if a.category not in ("flight_arrival", "flight_departure") and a.activity_id not in out_ids)
 
     pred, gold = set(out.affected_booking_ids), set(gt["affected_booking_ids"])
     if not pred and not gold:

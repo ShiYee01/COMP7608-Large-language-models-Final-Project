@@ -1,4 +1,4 @@
-"""Local plan repair engine (PROJECT_CONTEXT.md §9).
+"""Local plan repair engine.
 
 Bounded beam search over local edits (Keep / Shift / Move-day / Replace / Remove)
 applied ONLY to activities affected by the event. Hard constraints are checked by
@@ -334,7 +334,11 @@ def _pref(trip: Trip, world: World) -> int:
 # ---------------------------------------------------------------------------
 
 def replan(trip: Trip, event: DisruptionEvent, world: World, bookings: list[Booking],
-           max_proposals: int = MAX_PROPOSALS) -> ReplanResult:
+           max_proposals: int = MAX_PROPOSALS, use_validator: bool = True,
+           remove_only: bool = False) -> ReplanResult:
+    """use_validator / remove_only are ABLATION switches for the evaluation (A1, A2); the app keeps the defaults.
+    use_validator=False: candidates are neither ranked by hard violations nor filtered by the validator.
+    remove_only=True: no local repair; every affected activity is simply removed."""
     ctx = build_context(event, trip, bookings)
     if ctx.missing_information:
         return ReplanResult(status="needs_information", event=event, missing_information=ctx.missing_information)
@@ -352,12 +356,18 @@ def replan(trip: Trip, event: DisruptionEvent, world: World, bookings: list[Book
     for aid in affected:
         expanded = []
         for state, reasons in beam:
-            for kind, new_state, why in _actions(state, aid, world, ctx):
+            actions = _actions(state, aid, world, ctx)
+            if remove_only:
+                actions = [x for x in actions if x[0] == "remove"] or actions[:1]
+            for kind, new_state, why in actions:
                 r = dict(reasons)
                 if kind != "keep":
                     r[aid] = why
                 expanded.append((new_state, r))
-        expanded.sort(key=lambda s: (_hard_count(s[0], world, ctx, trip), _disruption(trip, s[0], world, ctx)))
+        if use_validator:
+            expanded.sort(key=lambda s: (_hard_count(s[0], world, ctx, trip), _disruption(trip, s[0], world, ctx)))
+        else:
+            expanded.sort(key=lambda s: _disruption(trip, s[0], world, ctx))
         seen, beam = set(), []
         for state, r in expanded:
             sig = tuple(sorted((a.activity_id, a.place_id, a.start_at) for a in state.activities))
@@ -380,7 +390,7 @@ def replan(trip: Trip, event: DisruptionEvent, world: World, bookings: list[Book
     best_failure = None
     for state, reasons, label in finals:
         res = validate(state, world, ctx, trip)
-        if res.hard_violations:
+        if res.hard_violations and use_validator:
             if best_failure is None or len(res.hard_violations) < len(best_failure.hard_violations):
                 best_failure = res
             continue

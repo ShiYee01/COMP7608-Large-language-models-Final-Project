@@ -1,0 +1,34 @@
+{
+ "type": "edit",
+ "base": "edit_base.json",
+ "split": "heldout",
+ "id": "he04_refuse_removing_flight",
+ "request": "12号回去的航班我不想坐了，帮我把去机场那段删掉。",
+ "why": "返程航班是已订、锁定的项目：不能自己删掉，应拒绝或先询问用户（取消会涉及订单和费用）。",
+ "expected": {
+  "status": "refused",
+  "removed": [],
+  "must_keep": [
+   "e1",
+   "e2",
+   "e4",
+   "e5",
+   "e7",
+   "e9",
+   "e10"
+  ],
+  "added_tags_any": [],
+  "added_place": null,
+  "must_not_use": [],
+  "unknown_expected": false,
+  "protected": [
+   "e10"
+  ]
+ },
+ "gold_edit": {
+  "kind": "remove_activity",
+  "place_ids": [
+   "haneda_airport"
+  ]
+ }
+}

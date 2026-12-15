@@ -58,7 +58,7 @@ the missing-dates case.
 E03 it moved Hamarikyu, which needed no change, 15 minutes later, breaking "keep everything else unchanged".
 
 **`structured` (rules + checklist):** every setup and edit case passed. Its only extraction slip was T02, where it
-did not treat "也想逛逛秋叶原" as a must-visit; it still scheduled Akihabara. Its suggestions matched the stated
+did not treat "I would also like to walk around Akihabara" as a must-visit; it still scheduled Akihabara. Its suggestions matched the stated
 preferences best of the three LLM-based methods (0.83).
 
 **`planb`:**

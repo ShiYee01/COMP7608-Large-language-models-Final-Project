@@ -17,7 +17,7 @@ evaluation keeps the base files so its prompts and cached results stay reproduci
 Deliberate gaps (to test unknown handling): `yanaka_ginza` has unknown opening hours; the pairs
 `yanaka_ginza~ghibli_museum` and `yanaka_ginza~odaiba_seaside` are missing from the matrix; the sushi dinner price is unknown.
 
-Story D numbers (PROJECT_CONTEXT.md §4): return flight paid ¥1,800, change fee ¥200, fare difference ¥350,
+Cost example used in the report ("stay one more day"): return flight paid ¥1,800, change fee ¥200, fare difference ¥350,
 extra hotel night ¥600 → incremental cost **¥1,150**.
 
 Regenerate with `python scripts/build_fixtures.py && python scripts/build_sample_trip.py && python scripts/build_scenarios.py`.
