@@ -22,7 +22,7 @@ const runsOf = text => text.split(/(\*\*[^*]+\*\*|_[^_]+_|`[^`]+`)/).filter(Bool
   : t.startsWith('`') ? new TextRun({ text: t.slice(1, -1), font: 'Courier New', size: 20 })
     : t.startsWith('_') && t.endsWith('_') && t.length > 2 ? new TextRun({ text: t.slice(1, -1), italics: true })
       : new TextRun(t));
-const P = text => new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { after: 120, line: 276 }, children: runsOf(text) });
+const P = text => new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { after: 110, line: 264 }, children: runsOf(text) });
 const ref = text => new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { after: 80, line: 264 },
   indent: { left: 400, hanging: 400 }, children: runsOf(text) });
 const H1 = t => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(t)] });

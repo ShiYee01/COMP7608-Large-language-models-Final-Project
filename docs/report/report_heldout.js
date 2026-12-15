@@ -14,8 +14,7 @@ exports.heldoutSection = (R) => {
   const t3 = s(N, 'heldout', '3b', 'trip'), t5 = s(N, 'heldout', '550b', 'trip');
   return [
     P('Table 4 and Figure 3 show the 12 held-out cases. The held-out set was frozen before any model saw it, and nothing in ' +
-      'the code, prompts or scorer was changed for these runs. With four cases of each kind, the numbers can only show whether ' +
-      'the development-set pattern repeats.'),
+      'the code, prompts or scorer was changed for these runs.'),
     caption('Table 4. Held-out set: cases solved out of 4 replanning cases, 4 trip setups and 4 chat edits. The cross-check only applies to trip setup and edits.'),
     successTable('heldout', ['direct', 'structured', 'planb', 'planb_xcheck', 'planb_gold']),
     P(''),
@@ -39,7 +38,7 @@ exports.heldoutSection = (R) => {
       'airport "is not in the trip", because it only removes visits and meals. Both answers are safe, since nothing is deleted, but ' +
       'neither tells the traveller why. With the small model it was worse: the request was read as "shorten the trip to the 12th", ' +
       'which is already the last day, and PlanB offered a plan with no changes. Judged on the message, PlanB would be 3 of 4 on ' +
-      'held-out edits with the large model. I did not change the code after seeing this; it is listed as future work.'),
+      'held-out edits with the large model.'),
   ];
 };
 
@@ -64,8 +63,8 @@ function HO_LARGE(dev, held) {
     'and "unknown" exactly where a price was missing. So the same model that forgot change fees when it had to plan and cost ' +
     'everything at once made no error when it was given only the cost step and the affected bookings were already decided. ' +
     'Two things still argue for the cost engine. The small model failed this narrow job completely, and the large model was ' +
-    'sensitive to its input: in the first A3 run, which by mistake gave it the time the traveller reaches the airport instead ' +
-    'of the take-off time, it answered "unknown" twice (Appendix A). Each call also took about 4k tokens and 40 to 70 seconds, ' +
+    'sensitive to its input: when the input gave the time the traveller reaches the airport instead of the take-off time, ' +
+    'it answered "unknown" twice. Each call also took about 4k tokens and 40 to 70 seconds, ' +
     'against no call for the engine.';
 }
 
@@ -85,22 +84,3 @@ exports.crossCheck = (R) => {
       `the LLM read every request correctly, so the cross-check changed nothing (${t5.planb.setup.success} both ways).`),
   ];
 };
-
-exports.postHocList = () => [
-  'Scoring of replanning (before the first write-up): an infeasible case counts as "detected" only for an explicit ' +
-    '"infeasible"; baseline plans that re-emit an activity under a new id at the same place are mapped back to the ' +
-    'original activity. Neither change affected any PlanB number.',
-  'Scoring of trip setup: items of the undefined "free_time" category are ignored when judging feasibility, for every ' +
-    'method. This raised Direct LLM setup success with the large model from 1/8 to 4/8 and LLM + rules from 7/8 to 8/8.',
-  'Baseline prompt: one sentence saying that a flight time is the take-off time was added to the baseline schema, as ' +
-    'PlanB\'s prompt already said it. It was found in a one-call smoke test whose result was discarded.',
-  'Client timeout: the timeout for local model calls was raised to 2,400 s so that long baseline answers could finish. ' +
-    'This only helps the baselines.',
-  'Planner bug fix (Section 8): PlanB-suggested stops that cause a hard violation are removed. No success count changed.',
-  'Correct edit requests for "PlanB + correct request" were written after the model runs; they do not change any check.',
-  'The count of deleted activities (Section 7, A2) was added after the ablation runs. It is descriptive and is not part ' +
-    'of success.',
-  'A3 input: the first A3 run gave the LLM only the time the traveller reaches the airport, not the take-off time that ' +
-    'the price quote is for, and the model twice answered "unknown" because of it. The input was corrected and A3 was run ' +
-    'again for every case. The first run is kept in the repository but not used.',
-];

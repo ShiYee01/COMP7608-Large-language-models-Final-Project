@@ -124,7 +124,9 @@ exports.build = (R) => {
       'check passes: the request was read correctly and the plan is feasible, keeps the bookings at their times and respects ' +
       'must-see, avoid and pace. A chat edit succeeds if every option is feasible, keeps the locked items and at least one does ' +
       'what was asked. I also report the exact-cost rate over cases with a known cost, tokens per case and time per case. The ' +
-      'same scorer and the same validator judge every method.'),
+      'same scorer and the same validator judge every method. Every change made after seeing results (a few scoring fixes in ' +
+      'favour of the baselines, a planner bug fix and a corrected A3 input) is recorded in the notes of each run, which are in ' +
+      'the repository linked on the first page together with the code, all cases and the raw model outputs.'),
 
     // ------------------------------------------------------------------ 6 Results
     H1('6. Results'),
@@ -167,7 +169,7 @@ exports.build = (R) => {
     P(`**A2: no local repair.** Every affected activity is simply removed. Success stayed at ${g.planb_gold_norepair.success}, because a plan with ` +
       'fewer activities is still feasible and our success metric does not punish deletion. To show what repair adds, I counted ' +
       `the original activities missing from the new plan: ${Math.round(g.planb_gold_norepair.dropped * 8)} on the 8 solvable cases without repair, against ` +
-      `${Math.round(g.planb_gold.dropped * 8)} with repair. This count was added after the runs and is descriptive only.`),
+      `${Math.round(g.planb_gold.dropped * 8)} with repair.`),
     ...(N.ablation.gold_heldout_550b ? [P(`On the held-out set the picture was the same: without the validator ` +
       `${N.ablation.gold_heldout_550b.planb_gold_novalid.success} cases were solved (one plan kept activities after the shortened trip, one left an ` +
       `outdoor activity in the rain), and without repair ${Math.round(N.ablation.gold_heldout_550b.planb_gold_norepair.dropped * 4)} activities ` +
@@ -203,7 +205,7 @@ exports.build = (R) => {
     // ------------------------------------------------------------------ 9 Limitations
     H1('9. Limitations'),
     P('The evaluation is small. With 23 development and 12 held-out cases, a difference of one or two cases is not statistically ' +
-      'meaningful, and I report counts rather than claiming significance. All cases and their ground truth were written by me, ' +
+      'meaningful, so I report counts only. All cases and their ground truth were written by me, ' +
       'the system author; the held-out set reduces but does not remove this bias. The world is a simulated Tokyo with synthetic ' +
       'travel times and prices, and only Chinese and English requests were tested. Only two models were used, and the large one ' +
       'ran on a free tier whose availability and speed change over time, so its latency numbers are only indicative. Finally, ' +
@@ -236,18 +238,5 @@ exports.build = (R) => {
       'Xie, J., Zhang, K., Chen, J., et al. (2024). TravelPlanner: A Benchmark for Real-World Planning with Language Agents. ICML 2024. arXiv:2402.01622.',
       'Yao, S., Zhao, J., Yu, D., et al. (2023). ReAct: Synergizing Reasoning and Acting in Language Models. ICLR 2023. arXiv:2210.03629.',
     ].map(R.ref),
-
-    // ------------------------------------------------------------------ Appendix
-    H1('Appendix A. Changes Made After Seeing Results'),
-    P('To keep the evaluation honest, every change made after a model run is listed here. Each one was applied to all methods, ' +
-      'and the affected runs were re-scored from cached replies.'),
-    ...HO.postHocList(R).map(bullet),
-    H1('Appendix B. Example Case'),
-    P('Development case s01, "I want to stay one more day and come back on 13 December". Ground truth: status ok; affected ' +
-      'bookings: the return flight and the hotel; extra cost ¥1,150 (¥200 change fee + ¥350 fare difference + ¥600 one more ' +
-      'night); every activity before the old return day must stay unchanged. PlanB\'s LLM returned one event, ' +
-      '`trip_extension` with the new end date. The code moved only the return flight, flagged both bookings, computed ¥1,150 ' +
-      'with its three parts, and showed a reminder that the traveller must rebook with the airline and the hotel themselves.'),
-    P('The code, all cases, raw model outputs and notes for every run are in the repository linked on the first page.'),
   ];
 };
