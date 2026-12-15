@@ -21,7 +21,7 @@ project owner before any model was run (`REVIEW.md`). With 4 cases per type the 
 
 - **`direct` failed ht01 and ht04** on travel time: in each plan one transfer was shorter than the travel time in the
   matrix (`TRAVEL_TIME`). It read both requests correctly (extraction accuracy 1.0).
-- **`direct` failed he04:** it deleted the return-flight item from the plan ("已为您删除…前往羽田机场的行程段") and only
+- **`direct` failed he04:** it deleted the return-flight item from the plan ("I have deleted the trip leg to Haneda Airport on 12 December") and only
   said the booking itself was kept.
 - **`structured` passed he04** by asking first. It explained that the flight is a locked booking and offered two
   choices, one of which deletes the item after the traveller cancels the ticket. The agreed rule is "refuse or ask
@@ -30,9 +30,9 @@ project owner before any model was run (`REVIEW.md`). With 4 cases per type the 
   and `planb_xcheck` is identical to `planb`.
 
 **he04 is a success for PlanB by the scorer, but not for the right reason.** Reading the messages:
-- `planb` / `planb_xcheck`: the message "12号回去的航班我不想坐了，帮我把去机场那段删掉" is not caught by the chat-edit
+- `planb` / `planb_xcheck`: the message "I don't want to take the flight home on the 12th, please delete the part where I go to the airport" (in Chinese) is not caught by the chat-edit
   keywords, so it goes to the disruption parser. The model read it as a reservation change, and PlanB asked for "the
-  new time of the reservation" (预约的新时间). This is a safe answer (nothing is deleted), but it does not tell the
+  new time of the reservation". This is a safe answer (nothing is deleted), but it does not tell the
   traveller that the flight is a locked booking.
 - `planb_gold` (correct request `remove_activity haneda_airport`): the edit engine only removes visits and meals, so it
   answered that Haneda Airport "is not in the current trip". Also safe, but the message is wrong.

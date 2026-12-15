@@ -57,9 +57,9 @@ The averages are taken over the cases each column applies to. See `summary.md` f
   - s06 −¥180 (provider refund);
   - s09 ¥300 (¥200 change fee + ¥100 fare difference; the unused hotel night, ¥600, is reported separately as forfeited, not as new cash).
 - **Both failures are request-parsing errors by the 3B model.** `planb_gold` solves both cases:
-  - **s03:** "上午8点到下午1点有暴雨" was parsed as 08:00–**12:00** instead of 13:00. The repair then left
+  - **s03:** "heavy rain from 8 am to 1 pm" (request in Chinese) was parsed as 08:00–**12:00** instead of 13:00. The repair then left
     one activity in the 12:00–13:00 rain window (1 hard violation, judged with the gold event).
-  - **s07:** the model returned `affected_end = null` for "10点半之前无法到达". PlanB therefore asked for
+  - **s07:** the model returned `affected_end = null` for "I cannot arrive before 10:30". PlanB therefore asked for
     more information (safe, but counted as a failure).
 - **Cost of using PlanB.** One LLM call of about 2.2k tokens and about 45 s on CPU. Each baseline call was about
   10k tokens and 7–8 min, because the baseline must read the full facts and generate a whole itinerary.

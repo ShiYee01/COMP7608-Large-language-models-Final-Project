@@ -22,13 +22,13 @@ Combined re-score from the per-method runs; latencies are the originally measure
   returned JSON that stopped half-way (scored as an error). In he04 `structured` kept the flight but answered "ok"
   instead of refusing or asking.
 - **PlanB setup 2/4; with the cross-check 3/4.** Every PlanB plan was feasible; the failures are reading errors.
-  - ht02: the model missed the departure flight ("22号晚上9点羽田起飞"). The cross-check's pattern reader found it and
+  - ht02: the model missed the departure flight ("take off from Haneda at 9 pm on the 22nd"). The cross-check's pattern reader found it and
     added it (marked "please confirm"), which turned the case into a success.
   - ht01: the model returned no bookings at all and missed the must-see Shimokitazawa. The cross-check added the
-    departure flight, but not the arrival ("19号上午9点到羽田": the pattern reader needs a word such as 落地) and not the
+    departure flight, but not the arrival ("arrive at Haneda at 9 am on the 19th": the pattern reader needs a word such as "land") and not the
     izakaya and teamLab bookings, so the case still failed.
   - ht03 and ht04 passed although the model missed a must-see or an avoid item, because the plan still met every check.
-- **PlanB edits 3/4.** he04 ("12号回去的航班我不想坐了，帮我把去机场那段删掉") is not caught by the edit keywords and
+- **PlanB edits 3/4.** he04 ("I don't want to take the flight home on the 12th, please delete the part where I go to the airport") is not caught by the edit keywords and
   goes to the disruption parser; the model read it as "shorten the trip to 12 December", which is already the last day,
   and PlanB offered a plan with no changes instead of refusing. See also the he04 note in
   `trip-heldout-nemotron-3-ultra-openrouter-free`. The code was not changed after the run.

@@ -26,6 +26,6 @@ A1/A2 (`planb_gold_novalid`, `planb_gold_norepair`) use no LLM and give the same
   (rain) they left an outdoor activity in the rain window (`EVENT_BLOCKED`). In h04 `direct` asked for more information
   instead of planning; `structured` answered "unknown" correctly but flagged the wrong set of bookings.
 - **PlanB 3/4.** h01, h02 and h04 were read correctly, so cost (¥1,600, −¥100, unknown), bookings and plan are exact.
-  **h03 failed** on reading: for "12号早上8点到11点要下雨" the model returned the start time but `affected_end = null`,
+  **h03 failed** on reading: for "it will rain from 8 to 11 on the morning of the 12th" (request in Chinese) the model returned the start time but `affected_end = null`,
   so PlanB asked for more information instead of guessing. This is the same kind of error as s07 on the development set.
 - PlanB used about 2.2k tokens and 19 s per case, against about 10k tokens and 5–6 minutes for a baseline.

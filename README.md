@@ -51,7 +51,9 @@ Start the demo app. It works without an API key: in mock mode it uses the rule-b
 streamlit run app/streamlit_app.py
 ```
 
-The app's interface is in Chinese; requests can be written in Chinese or English.
+The app's interface is in Chinese; requests can be written in Chinese or English. Chinese text in the code, data,
+test cases and raw model outputs is intentional: the target users and the test requests are Chinese, and the
+rule-based reader matches Chinese words.
 
 To use a real model, copy `.env.example` to `.env` and fill in `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY`.
 Any OpenAI-compatible endpoint works: OpenRouter, Groq, SiliconFlow, or a local Ollama or llama.cpp server. Two
