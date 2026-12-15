@@ -235,7 +235,7 @@ exports.build = (R) => {
       'Schick, T., Dwivedi-Yu, J., Dessì, R., et al. (2023). Toolformer: Language Models Can Teach Themselves to Use Tools. arXiv:2302.04761.',
       'Xie, J., Zhang, K., Chen, J., et al. (2024). TravelPlanner: A Benchmark for Real-World Planning with Language Agents. ICML 2024. arXiv:2402.01622.',
       'Yao, S., Zhao, J., Yu, D., et al. (2023). ReAct: Synergizing Reasoning and Acting in Language Models. ICLR 2023. arXiv:2210.03629.',
-    ].map(P),
+    ].map(R.ref),
 
     // ------------------------------------------------------------------ Appendix
     H1('Appendix A. Changes Made After Seeing Results'),

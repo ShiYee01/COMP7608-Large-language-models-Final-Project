@@ -12,21 +12,31 @@ const HERE = __dirname;
 const N = JSON.parse(fs.readFileSync(path.join(HERE, 'numbers.json'), 'utf8'));
 const OUT = process.argv[2] || path.join(HERE, 'PlanB_Final_Report.docx');
 const AUTHOR = process.argv[3] || '[Name], [Student ID]';
-const FONT = 'Arial';
+const FONT = 'Times New Roman';
+const BLACK = '000000';
 const W = 9026; // A4 text width with 1-inch margins (DXA)
 
 // ---------- helpers ----------
 const runsOf = text => text.split(/(\*\*[^*]+\*\*|_[^_]+_|`[^`]+`)/).filter(Boolean).map(t =>
   t.startsWith('**') ? new TextRun({ text: t.slice(2, -2), bold: true })
-  : t.startsWith('`') ? new TextRun({ text: t.slice(1, -1), font: 'Consolas', size: 19 })
+  : t.startsWith('`') ? new TextRun({ text: t.slice(1, -1), font: 'Courier New', size: 20 })
     : t.startsWith('_') && t.endsWith('_') && t.length > 2 ? new TextRun({ text: t.slice(1, -1), italics: true })
       : new TextRun(t));
-const P = text => new Paragraph({ spacing: { after: 120, line: 264 }, children: runsOf(text) });
+const P = text => new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { after: 120, line: 276 }, children: runsOf(text) });
+const ref = text => new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { after: 80, line: 264 },
+  indent: { left: 400, hanging: 400 }, children: runsOf(text) });
 const H1 = t => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(t)] });
 const H2 = t => new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun(t)] });
-const bullet = t => new Paragraph({ numbering: { reference: 'bullets', level: 0 }, spacing: { after: 60, line: 264 }, children: runsOf(t) });
-const caption = t => new Paragraph({ alignment: AlignmentType.LEFT, spacing: { before: 60, after: 200 }, keepNext: t.startsWith('Table'),
-  children: [new TextRun({ text: t, italics: true, size: 18, color: '404040' })] });
+const bullet = t => new Paragraph({ alignment: AlignmentType.JUSTIFIED, numbering: { reference: 'bullets', level: 0 }, spacing: { after: 60, line: 276 }, children: runsOf(t) });
+// "Table 3. ..." / "Figure 2. ...": the label is bold, the rest plain; centred. Table captions sit above the table.
+const caption = t => {
+  const m = t.match(/^((?:Table|Figure) \d+\.)\s*(.*)$/);
+  const isTable = t.startsWith('Table');
+  return new Paragraph({ alignment: AlignmentType.CENTER, keepNext: isTable,
+    spacing: isTable ? { before: 160, after: 80 } : { before: 60, after: 240 },
+    children: m ? [new TextRun({ text: m[1] + ' ', bold: true, size: 20 }), new TextRun({ text: m[2], size: 20 })]
+      : [new TextRun({ text: t, size: 20 })] });
+};
 
 function figure(file, widthPx, heightPx, cap) {
   const data = fs.readFileSync(path.join(HERE, 'figures', file));
@@ -35,17 +45,18 @@ function figure(file, widthPx, heightPx, cap) {
       altText: { title: cap, description: cap, name: file } })] }), caption(cap)];
 }
 
-const border = { style: BorderStyle.SINGLE, size: 4, color: 'A6A6A6' };
+const border = { style: BorderStyle.SINGLE, size: 4, color: BLACK };
 function table(widths, rows, { align = [], boldRow = -1 } = {}) {
   return new Table({
+    alignment: AlignmentType.CENTER,
     width: { size: widths.reduce((a, b) => a + b, 0), type: WidthType.DXA }, columnWidths: widths,
     rows: rows.map((r, i) => new TableRow({ tableHeader: i === 0, cantSplit: true, children: r.map((c, j) => new TableCell({
       width: { size: widths[j], type: WidthType.DXA },
       borders: { top: border, bottom: border, left: border, right: border },
       margins: { top: 50, bottom: 50, left: 90, right: 90 },
-      shading: i === 0 ? { type: ShadingType.CLEAR, color: 'auto', fill: 'E8EEF6' } : undefined,
+      shading: i === 0 ? { type: ShadingType.CLEAR, color: 'auto', fill: 'EDEDED' } : undefined,
       children: [new Paragraph({ keepNext: i < rows.length - 1, alignment: j > 0 && align[j] !== 'l' ? AlignmentType.CENTER : AlignmentType.LEFT,
-        children: [new TextRun({ text: String(c ?? '–'), bold: i === 0 || i === boldRow, size: 18 })] })],
+        children: [new TextRun({ text: String(c ?? '–'), bold: i === 0 || i === boldRow, size: 19 })] })],
     })) })),
   });
 }
@@ -99,7 +110,7 @@ function ablationTable() {
   return table([3626, 1800, 1800, 1800], rows, { align: ['l'] });
 }
 
-module.exports = { N, P, H1, H2, bullet, caption, figure, table, successTable, costTable, tripCostTable, ablationTable, s, MN, pct, k };
+module.exports = { N, P, ref, H1, H2, bullet, caption, figure, table, successTable, costTable, tripCostTable, ablationTable, s, MN, pct, k };
 
 if (require.main === module) {
   const body = require('./report_body.js');
@@ -107,22 +118,23 @@ if (require.main === module) {
   const doc = new Document({
     creator: 'COMP7608 student', title: 'PlanB final report',
     styles: {
-      default: { document: { run: { font: FONT, size: 21 } } },
+      default: { document: { run: { font: FONT, size: 22, color: BLACK } } },
       paragraphStyles: [
-        { id: 'Title', name: 'Title', basedOn: 'Normal', run: { font: FONT, size: 34, bold: true, color: '1C2733' }, paragraph: { spacing: { after: 80 }, keepNext: true } },
-        { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: 25, bold: true, color: '1F4E8C' }, paragraph: { spacing: { before: 260, after: 100 }, keepNext: true, outlineLevel: 0 } },
-        { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: 22, bold: true, color: '1C2733' }, paragraph: { spacing: { before: 160, after: 80 }, keepNext: true, outlineLevel: 1 } },
+        { id: 'Title', name: 'Title', basedOn: 'Normal', run: { font: FONT, size: 32, bold: true, color: BLACK }, paragraph: { alignment: AlignmentType.CENTER, spacing: { after: 160, line: 300 }, keepNext: true } },
+        { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: 26, bold: true, color: BLACK }, paragraph: { spacing: { before: 280, after: 120 }, keepNext: true, outlineLevel: 0 } },
+        { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: 23, bold: true, color: BLACK }, paragraph: { spacing: { before: 200, after: 100 }, keepNext: true, outlineLevel: 1 } },
       ],
     },
     numbering: { config: [{ reference: 'bullets', levels: [{ level: 0, format: LevelFormat.BULLET, text: '•', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360, hanging: 260 } } } }] }] },
     sections: [{
       properties: { page: { margin: { top: 1300, bottom: 1300, left: 1440, right: 1440 } } },
-      footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT], size: 18, color: '595959' })] })] }) },
+      footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT], size: 20 })] })] }) },
       children: [
         new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun('PlanB: Splitting the Work Between an LLM and Code for Reliable Travel Planning and Replanning')] }),
-        new Paragraph({ spacing: { after: 40 }, children: [new TextRun({ text: AUTHOR, size: 21 })] }),
-        new Paragraph({ spacing: { after: 240 }, children: [new TextRun({ text: 'COMP7608 Large Language Models, final project report, December 2026', size: 19, color: '595959' }),
-          new TextRun({ text: '   Code: https://github.com/ShiYee01/PlanB-Travel-Copilot', size: 19, color: '595959' })] }),
+        new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 60 }, children: [new TextRun({ text: AUTHOR, size: 23 })] }),
+        new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 60 }, children: [new TextRun({ text: 'COMP7608 Large Language Models, Final Project Report, December 2026', size: 21 })] }),
+        new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 320 }, border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: BLACK, space: 8 } },
+          children: [new TextRun({ text: 'Code: https://github.com/ShiYee01/PlanB-Travel-Copilot', size: 21 })] }),
         ...children,
       ],
     }],
